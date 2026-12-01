@@ -32,6 +32,7 @@ class ItemCatalogSourceTest {
         for (int status : new int[]{301, 304, 404, 429, 500}) {
             assertThrows(IOException.class, () -> ItemCatalogSource.bodyForParsing(new GameHttpResult(status, ITEMS)));
         }
+
         for (int status : new int[]{401, 403}) {
             assertEquals(428, assertThrows(ResponseStatusException.class,
                     () -> ItemCatalogSource.bodyForParsing(new GameHttpResult(status, ITEMS))).getStatusCode().value());

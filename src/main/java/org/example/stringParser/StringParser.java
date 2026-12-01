@@ -16,6 +16,7 @@ public final class StringParser<T> {
 
     public StringParser(Class<T> targetType) {
         this.targetType = Objects.requireNonNull(targetType, "targetType");
+
         if (!SUPPORTED_TYPES.contains(targetType)) {
             throw new IllegalArgumentException("Unsupported type: " + targetType.getTypeName());
         }
@@ -36,46 +37,59 @@ public final class StringParser<T> {
         Pattern pattern = Pattern.compile(Pattern.quote(template.prefix())
                 + "(" + valueRegex + ")" + Pattern.quote(template.suffix()));
         Matcher matcher = pattern.matcher(text);
+
         if (!matcher.find()) {
             return new ParseResult<>(null, false, false);
         }
+
         String raw = matcher.group(1);
         Object value;
+
         if (targetType == String.class) {
             value = raw;
         } else if (targetType == Boolean.class) {
             if (!raw.equalsIgnoreCase("true") && !raw.equalsIgnoreCase("false")) {
                 return new ParseResult<>(null, true, false);
             }
+
             value = Boolean.valueOf(raw);
         } else {
             value = parseNumber(raw);
         }
+
         return new ParseResult<>(targetType.cast(value), true, true);
     }
 
     private Object parseNumber(String raw) {
         boolean integral = targetType == Integer.class || targetType == Long.class;
+
         if (!(integral ? INTEGER_TEXT : DECIMAL_TEXT).matcher(raw).matches()) {
             throw new NumberParsingException(raw, targetType);
         }
+
         String normalized = integral
                 ? raw.replace(".", "").replace(",", "")
                 : raw.replace(',', '.');
+
         try {
             if (targetType == Integer.class) {
                 return Integer.valueOf(normalized);
             }
+
             if (targetType == Long.class) {
                 return Long.valueOf(normalized);
             }
+
             if (targetType == BigDecimal.class) {
                 return new BigDecimal(normalized);
             }
+
             double value = Double.parseDouble(normalized);
+
             if (!Double.isFinite(value)) {
                 throw new NumberParsingException(raw, targetType);
             }
+
             return value;
         } catch (NumberFormatException exception) {
             throw new NumberParsingException(raw, targetType, exception);

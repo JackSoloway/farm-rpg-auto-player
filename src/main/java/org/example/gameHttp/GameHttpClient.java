@@ -15,6 +15,7 @@ public abstract class GameHttpClient {
     protected GameHttpClient(HttpRequest.Builder builder, GameCookie cookie) {
         Objects.requireNonNull(cookie, "cookie");
         var rawCookie = cookie.getRawValue();
+
         if (rawCookie != null && !rawCookie.isBlank()) {
             builder.header(GameCookie.header, rawCookie);
         }
@@ -30,6 +31,7 @@ public abstract class GameHttpClient {
         if (!sent.compareAndSet(false, true)) {
             throw new IllegalStateException("This game request has already been sent");
         }
+
         try (var client = HttpClient.newHttpClient()) {
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
             return new GameHttpResult(response.statusCode(), response.body());

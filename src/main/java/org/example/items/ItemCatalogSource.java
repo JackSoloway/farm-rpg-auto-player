@@ -24,11 +24,13 @@ public class ItemCatalogSource {
             throw new ResponseStatusException(
                     HttpStatus.PRECONDITION_REQUIRED, "Game session is no longer valid; log in again");
         }
+
         // This wiki endpoint can include the complete item list in a 302 response.
         // Preserve that body instead of following Location; ItemPageParser validates it before any DB writes.
         if (!response.success() && response.statusCode() != HttpStatus.FOUND.value()) {
             throw new IOException("Wiki returned HTTP " + response.statusCode());
         }
+
         return response.body();
     }
 }

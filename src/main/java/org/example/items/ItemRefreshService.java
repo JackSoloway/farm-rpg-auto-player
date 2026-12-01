@@ -49,13 +49,16 @@ public class ItemRefreshService {
         if (!refreshing.compareAndSet(false, true)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Item database refresh is already running");
         }
+
         try {
             var previous = job;
+
             if (previous != null) {
                 previous.stop = true;
                 // Do not cancel/interrupt: the current file and its DB path must be committed first.
                 previous.future.get();
             }
+
             var parsed = parser.parse(source.load(cookie));
             var counts = store.update(parsed);
             var next = new DownloadJob();
@@ -79,6 +82,7 @@ public class ItemRefreshService {
     private void download(List<ItemPageParser.ParsedItem> parsed, DownloadJob current) {
         for (var entry : parsed) {
             if (current.stop) break;
+
             try {
                 var item = repository.findByItemId(entry.itemId()).orElseThrow();
                 if (images.exists(item.getImgSrc())) continue;
@@ -98,6 +102,7 @@ public class ItemRefreshService {
         var current = job;
         if (current != null) current.stop = true;
         executor.shutdown();
+
         try {
             if (!executor.awaitTermination(40, TimeUnit.SECONDS)) executor.shutdownNow();
         } catch (InterruptedException e) {

@@ -19,8 +19,10 @@ public class ItemCatalogStore {
         var existing = repository.findAll().stream().collect(Collectors.toMap(Item::getItemId, Function.identity()));
         int added = 0;
         int updated = 0;
+
         for (var entry : parsed) {
             var item = existing.get(entry.itemId());
+
             if (item == null) {
                 repository.save(new Item(entry.itemId(), entry.itemName()));
                 added++;
@@ -29,6 +31,7 @@ public class ItemCatalogStore {
                 updated++;
             }
         }
+
         return new Counts(parsed.size(), added, updated);
     }
 

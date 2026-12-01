@@ -24,6 +24,7 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(request.username(), request.password()));
 
         Object rawPrincipal = authentication.getPrincipal();
+
         if (!(rawPrincipal instanceof UserDetails principal)) {
             throw new IllegalStateException("Expected UserDetails, got " + rawPrincipal);
         }

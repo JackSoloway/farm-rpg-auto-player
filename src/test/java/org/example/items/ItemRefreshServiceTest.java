@@ -31,14 +31,19 @@ class ItemRefreshServiceTest {
         when(images.exists(any())).thenAnswer(call -> call.getArgument(0) != null);
         var started = new CountDownLatch(1);
         var finish = new CountDownLatch(1);
+
         when(images.download(argThat(item -> item != null && item.itemId() == 1))).thenAnswer(call -> {
             started.countDown();
             assertTrue(finish.await(5, TimeUnit.SECONDS));
             return "1.png";
         });
+
         when(images.download(argThat(item -> item != null && item.itemId() == 2))).thenReturn("2.png");
+
         doAnswer(call -> { first.setImgSrc("1.png"); return null; }).when(store).saveImage(1, "1.png");
+
         var service = new ItemRefreshService(source, new ItemPageParser(), store, repository, images);
+
         try (var requests = Executors.newSingleThreadExecutor()) {
             try {
                 service.refresh(COOKIE);
@@ -81,6 +86,7 @@ class ItemRefreshServiceTest {
                 .thenThrow(new IOException("Download failed"));
         when(images.download(argThat(item -> item != null && item.itemId() == 2))).thenReturn("2.png");
         var service = new ItemRefreshService(source, new ItemPageParser(), store, repository, images);
+
         try {
             service.refresh(COOKIE);
             verify(store, timeout(5000)).saveImage(2, "2.png");
@@ -98,6 +104,7 @@ class ItemRefreshServiceTest {
         when(source.load(COOKIE)).thenThrow(new IOException("offline"));
         var service = new ItemRefreshService(source, new ItemPageParser(), store,
                 mock(ItemRepository.class), mock(ItemImageStorage.class));
+
         try {
             assertThrows(ResponseStatusException.class, () -> service.refresh(COOKIE));
             assertEquals("UNLOCKED", service.state().status());

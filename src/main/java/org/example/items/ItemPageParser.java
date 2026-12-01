@@ -20,14 +20,17 @@ public class ItemPageParser {
 
     public List<ParsedItem> parse(String html) {
         var items = new LinkedHashMap<Long, ParsedItem>();
+
         for (var anchor : Jsoup.parse(html).select("a.close-panel[href]:has(img.itemimgsm)")) {
             String href = anchor.attr("href");
             var image = anchor.selectFirst("img.itemimgsm");
             String name = image.attr("alt").trim();
             String src = image.attr("src").trim();
             String rawId = href.contains("id=") ? href.substring(href.indexOf("id=") + 3) : "unknown";
+
             try {
                 var match = ITEM_LINK.matcher(href);
+
                 if (!match.matches()) {
                     throw new IllegalArgumentException("Invalid item link");
                 }
@@ -44,6 +47,7 @@ public class ItemPageParser {
                         rawId, name, src, href, e.getMessage());
             }
         }
+
         if (items.isEmpty()) throw new IllegalArgumentException("No items found in the wiki page");
         return List.copyOf(items.values());
     }

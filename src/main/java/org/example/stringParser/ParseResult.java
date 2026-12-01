@@ -6,6 +6,7 @@ public record ParseResult<T>(T value, boolean found, boolean converted) {
         if (converted && (!found || value == null)) {
             throw new IllegalArgumentException("A converted result must be found and have a value");
         }
+
         if (!converted && value != null) {
             throw new IllegalArgumentException("An unconverted result must not have a value");
         }

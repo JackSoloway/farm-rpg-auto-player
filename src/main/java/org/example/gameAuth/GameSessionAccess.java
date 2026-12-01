@@ -34,6 +34,7 @@ public class GameSessionAccess {
         var user = users.findByUsername(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         var session = user.getGameSession();
         if (session == null) return null;
+
         try {
             return verifier.valid(session.getCookie()) ? session : null;
         } catch (InterruptedException e) {

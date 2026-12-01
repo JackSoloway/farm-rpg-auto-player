@@ -35,16 +35,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain) throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         String headerBearer = "Bearer ";
+
         if (header == null || !header.startsWith(headerBearer)) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String token = header.substring(headerBearer.length());
+
         try {
             String username = jwtService.extractUsername(token);
+
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails user = userDetailsService.loadUserByUsername(username);
+
                 if (jwtService.isValid(token, user)) {
                     UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

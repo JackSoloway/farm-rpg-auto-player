@@ -8,7 +8,9 @@ public record StringTemplate(String template) {
         if (template == null) {
             throw new IllegalArgumentException("Template must not be null");
         }
+
         int marker = template.indexOf(VALUE_MARKER);
+
         if (marker < 0 || template.indexOf(VALUE_MARKER, marker + 1) >= 0) {
             throw new IllegalArgumentException("Template must contain exactly one *** marker");
         }

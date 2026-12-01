@@ -43,6 +43,7 @@ class ItemPageParserTest {
         var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
         appender.start();
         logger.addAppender(appender);
+
         try {
             var items = parser.parse(
                     entry("871", "Captured Ghost", "/img/ghost.png")

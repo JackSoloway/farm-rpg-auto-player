@@ -20,9 +20,11 @@ public class ItemImageStorage {
 
     public Path resolve(String path) {
         Path resolved = directory.resolve(path).normalize();
+
         if (!resolved.startsWith(directory) || resolved.equals(directory)) {
             throw new IllegalArgumentException("Invalid image path");
         }
+
         return resolved;
     }
 
@@ -38,21 +40,27 @@ public class ItemImageStorage {
         Files.createDirectories(directory);
         var request = HttpRequest.newBuilder(item.imageUri()).timeout(Duration.ofSeconds(30)).GET().build();
         byte[] bytes;
+
         try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()) {
             var response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() != 200) throw new IOException("Image returned HTTP " + response.statusCode());
             bytes = response.body();
+
             if (bytes.length == 0 || !response.headers().firstValue("Content-Type").orElse("").startsWith("image/")) {
                 throw new IOException("Response is not an image");
             }
         }
+
         // ImageIO does not support WebP by default. Validate the other supported formats before publishing.
         if (!extension.equals("webp") && ImageIO.read(new ByteArrayInputStream(bytes)) == null) {
             throw new IOException("Invalid image data");
         }
+
         Path temporary = Files.createTempFile(directory, filename + ".", ".part");
+
         try {
             Files.write(temporary, bytes);
+
             try {
                 Files.move(temporary, resolve(filename), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException e) {
@@ -61,6 +69,7 @@ public class ItemImageStorage {
         } finally {
             Files.deleteIfExists(temporary);
         }
+
         return filename;
     }
 }
