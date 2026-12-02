@@ -12,7 +12,11 @@ public record WaitForFarmAvailableTask(FarmGameClient client, FarmState initialS
         Objects.requireNonNull(client);
         Objects.requireNonNull(initialState);
         Objects.requireNonNull(pollInterval);
-        if (pollInterval.isZero() || pollInterval.isNegative()) throw new IllegalArgumentException("Invalid poll interval");
+
+        if (pollInterval.isZero() || pollInterval.isNegative()) {
+            throw new IllegalArgumentException("Invalid poll interval");
+        }
+
         pollInterval.toNanos();
     }
 

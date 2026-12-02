@@ -90,7 +90,11 @@ class FarmWorkerTest {
         game.farmStates.add(new FarmState(2, 0, Map.of(99L, 2)));
         game.farmStates.add(new FarmState(2, 2, Map.of()));
 
-        game.onFarm = () -> { if (game.farmStates.isEmpty()) game.seeds = 10; };
+        game.onFarm = () -> {
+            if (game.farmStates.isEmpty()) {
+                game.seeds = 10;
+            }
+        };
 
         var worker = worker(new FarmGoal.GrowAmount(1));
         assertEquals(Worker.State.COMPLETED, worker.execute().state());
@@ -196,14 +200,22 @@ class FarmWorkerTest {
 
         public long buySeeds(GameCookie cookie, CropDefinition crop, long quantity) throws IOException {
             calls.add("buy:" + quantity);
-            if (purchaseTimeout) throw new IOException("Simulated lost response");
+
+            if (purchaseTimeout) {
+                throw new IOException("Simulated lost response");
+            }
+
             seeds += quantity;
             return quantity;
         }
 
         public Confirmation setSeeds(GameCookie cookie, CropDefinition crop) {
             calls.add("set");
-            if (rejectSelection) throw TaskFailureException.of(TaskError.Code.GAME_REJECTED, "Selection rejected");
+
+            if (rejectSelection) {
+                throw TaskFailureException.of(TaskError.Code.GAME_REJECTED, "Selection rejected");
+            }
+
             return Confirmation.CONFIRMED;
         }
 

@@ -8,7 +8,10 @@ public record BuySeedsTask(FarmGameClient client, CropDefinition crop, long quan
     public BuySeedsTask {
         Objects.requireNonNull(client);
         Objects.requireNonNull(crop);
-        if (quantity <= 0) throw new IllegalArgumentException("Purchase quantity must be positive");
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Purchase quantity must be positive");
+        }
     }
 
     @Override

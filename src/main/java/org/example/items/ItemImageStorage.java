@@ -35,7 +35,11 @@ public class ItemImageStorage {
     public String download(ItemPageParser.ParsedItem item) throws IOException, InterruptedException {
         String source = item.imageUri().getPath();
         String extension = source.substring(source.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-        if (!extension.matches("png|gif|jpg|jpeg|webp")) throw new IOException("Unsupported image format");
+
+        if (!extension.matches("png|gif|jpg|jpeg|webp")) {
+            throw new IOException("Unsupported image format");
+        }
+
         String filename = item.itemId() + "." + extension;
         Files.createDirectories(directory);
         var request = HttpRequest.newBuilder(item.imageUri()).timeout(Duration.ofSeconds(30)).GET().build();
@@ -43,7 +47,11 @@ public class ItemImageStorage {
 
         try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()) {
             var response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
-            if (response.statusCode() != 200) throw new IOException("Image returned HTTP " + response.statusCode());
+
+            if (response.statusCode() != 200) {
+                throw new IOException("Image returned HTTP " + response.statusCode());
+            }
+
             bytes = response.body();
 
             if (bytes.length == 0 || !response.headers().firstValue("Content-Type").orElse("").startsWith("image/")) {

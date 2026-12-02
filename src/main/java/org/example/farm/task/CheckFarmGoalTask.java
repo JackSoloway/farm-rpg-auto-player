@@ -9,7 +9,10 @@ public record CheckFarmGoalTask(FarmGameClient client, long cropItemId, FarmGoal
     public CheckFarmGoalTask {
         Objects.requireNonNull(client);
         Objects.requireNonNull(goal);
-        if (cropItemId <= 0 || collectedByWorker < 0) throw new IllegalArgumentException("Invalid goal check parameters");
+
+        if (cropItemId <= 0 || collectedByWorker < 0) {
+            throw new IllegalArgumentException("Invalid goal check parameters");
+        }
     }
 
     @Override

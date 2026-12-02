@@ -23,7 +23,11 @@ public final class TaskContext {
     public TaskContext(GameCookie cookie, Duration requestDelay, WaitSupport time) {
         this.cookie = Objects.requireNonNull(cookie);
         this.requestDelay = Objects.requireNonNull(requestDelay);
-        if (requestDelay.isNegative()) throw new IllegalArgumentException("Negative request delay");
+
+        if (requestDelay.isNegative()) {
+            throw new IllegalArgumentException("Negative request delay");
+        }
+
         requestDelay.toNanos();
         this.time = Objects.requireNonNull(time);
     }
@@ -44,7 +48,11 @@ public final class TaskContext {
 
     public void waitFor(Duration duration) {
         Objects.requireNonNull(duration);
-        if (duration.isNegative()) throw new IllegalArgumentException("Negative wait");
+
+        if (duration.isNegative()) {
+            throw new IllegalArgumentException("Negative wait");
+        }
+
         long remaining = duration.toNanos();
         long previous = time.nanoTime();
         checkCancelled();

@@ -17,8 +17,9 @@ public class GameCookie {
     }
 
     private void init(String rawValue) {
-        if (rawValue == null || rawValue.isEmpty())
+        if (rawValue == null || rawValue.isEmpty()) {
             return;
+        }
 
         values = Arrays.stream(rawValue.split(";"))
                 .map(String::trim)

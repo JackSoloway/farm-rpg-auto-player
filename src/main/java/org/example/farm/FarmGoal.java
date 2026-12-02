@@ -2,7 +2,9 @@ package org.example.farm;
 
 public sealed interface FarmGoal {
     private static void requirePositive(long amount) {
-        if (amount <= 0) throw new IllegalArgumentException("Goal amount must be positive");
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Goal amount must be positive");
+        }
     }
 
     record GrowAmount(long amount) implements FarmGoal {

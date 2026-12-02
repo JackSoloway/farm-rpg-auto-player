@@ -48,7 +48,10 @@ public class ItemPageParser {
             }
         }
 
-        if (items.isEmpty()) throw new IllegalArgumentException("No items found in the wiki page");
+        if (items.isEmpty()) {
+            throw new IllegalArgumentException("No items found in the wiki page");
+        }
+
         return List.copyOf(items.values());
     }
 

@@ -81,11 +81,17 @@ public class ItemRefreshService {
 
     private void download(List<ItemPageParser.ParsedItem> parsed, DownloadJob current) {
         for (var entry : parsed) {
-            if (current.stop) break;
+            if (current.stop) {
+                break;
+            }
 
             try {
                 var item = repository.findByItemId(entry.itemId()).orElseThrow();
-                if (images.exists(item.getImgSrc())) continue;
+
+                if (images.exists(item.getImgSrc())) {
+                    continue;
+                }
+
                 String path = images.download(entry);
                 store.saveImage(entry.itemId(), path);
             } catch (InterruptedException e) {
@@ -100,11 +106,17 @@ public class ItemRefreshService {
     @PreDestroy
     public void close() {
         var current = job;
-        if (current != null) current.stop = true;
+
+        if (current != null) {
+            current.stop = true;
+        }
+
         executor.shutdown();
 
         try {
-            if (!executor.awaitTermination(40, TimeUnit.SECONDS)) executor.shutdownNow();
+            if (!executor.awaitTermination(40, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
         } catch (InterruptedException e) {
             executor.shutdownNow();
             Thread.currentThread().interrupt();

@@ -38,7 +38,10 @@ public final class FarmWorker extends Worker {
 
         while (true) {
             var check = perform(Stage.CHECK_GOAL, new CheckFarmGoalTask(client, crop.cropItemId(), goal, collected));
-            if (check.completed()) return WorkerResult.completed(check.reason().name());
+
+            if (check.completed()) {
+                return WorkerResult.completed(check.reason().name());
+            }
 
             if (emptyHarvest) {
                 throw TaskFailureException.of(TaskError.Code.GAME_REJECTED,
@@ -56,7 +59,11 @@ public final class FarmWorker extends Worker {
             }
 
             long missingSeeds = Math.max(0L, (long) farm.freePlots() - seeds);
-            if (missingSeeds > 0) perform(Stage.BUY_SEEDS, new BuySeedsTask(client, crop, missingSeeds));
+
+            if (missingSeeds > 0) {
+                perform(Stage.BUY_SEEDS, new BuySeedsTask(client, crop, missingSeeds));
+            }
+
             perform(Stage.SET_SEEDS, new SetSeedsTask(client, crop));
             var planting = perform(Stage.PLANT, new PlantSeedsTask(client, crop, farm.freePlots()));
             perform(Stage.WAIT_FOR_GROWTH, new WaitTask(planting.growthTime()));

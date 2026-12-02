@@ -26,14 +26,21 @@ public class GameSessionAccess {
 
     public GameCookie requireCookie(String username) {
         var session = verified(username);
-        if (session == null) throw new ResponseStatusException(HttpStatus.PRECONDITION_REQUIRED, "Log in to Farm RPG first");
+
+        if (session == null) {
+            throw new ResponseStatusException(HttpStatus.PRECONDITION_REQUIRED, "Log in to Farm RPG first");
+        }
+
         return session.getCookie();
     }
 
     private GameSession verified(String username) {
         var user = users.findByUsername(username).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         var session = user.getGameSession();
-        if (session == null) return null;
+
+        if (session == null) {
+            return null;
+        }
 
         try {
             return verifier.valid(session.getCookie()) ? session : null;

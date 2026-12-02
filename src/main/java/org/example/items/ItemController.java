@@ -40,7 +40,11 @@ public class ItemController {
     public ResponseEntity<Resource> icon(@PathVariable long itemId) {
         var item = repository.findByItemId(itemId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (!images.exists(item.getImgSrc())) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
+        if (!images.exists(item.getImgSrc())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
         var file = new FileSystemResource(images.resolve(item.getImgSrc()));
         var type = MediaTypeFactory.getMediaType(file).orElse(MediaType.APPLICATION_OCTET_STREAM);
         return ResponseEntity.ok().contentType(type).cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS)).body(file);

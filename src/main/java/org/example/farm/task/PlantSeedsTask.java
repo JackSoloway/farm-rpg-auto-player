@@ -8,7 +8,10 @@ public record PlantSeedsTask(FarmGameClient client, CropDefinition crop, int plo
     public PlantSeedsTask {
         Objects.requireNonNull(client);
         Objects.requireNonNull(crop);
-        if (plots <= 0) throw new IllegalArgumentException("Planting plots must be positive");
+
+        if (plots <= 0) {
+            throw new IllegalArgumentException("Planting plots must be positive");
+        }
     }
 
     @Override

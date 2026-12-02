@@ -19,7 +19,11 @@ public class FarmGameProtocol {
         return new Request<>(GamePageURI.INVENTORY_URI, Method.GET, "", Map.of(), Duration.ofSeconds(20),
                 response -> {
                     long limit = requiredLong(response, "you cannot have more than <strong>***</strong> of any");
-                    if (limit <= 0) throw invalid("Inventory limit must be positive");
+
+                    if (limit <= 0) {
+                        throw invalid("Inventory limit must be positive");
+                    }
+
                     return limit;
                 });
     }
@@ -64,7 +68,11 @@ public class FarmGameProtocol {
     protected static long requiredLong(GameHttpResult response, String template) {
         var parsed = new GameHtmlParser<>(Long.class).tryGetValue(response,
                 new StringTemplate(template), "(?s:.*?)");
-        if (!parsed.success() || parsed.value() < 0) throw invalid("Required nonnegative number missing");
+
+        if (!parsed.success() || parsed.value() < 0) {
+            throw invalid("Required nonnegative number missing");
+        }
+
         return parsed.value();
     }
 
@@ -91,7 +99,10 @@ public class FarmGameProtocol {
             headers = Map.copyOf(headers);
             Objects.requireNonNull(timeout);
             Objects.requireNonNull(parser);
-            if (timeout.isZero() || timeout.isNegative()) throw new IllegalArgumentException("Invalid timeout");
+
+            if (timeout.isZero() || timeout.isNegative()) {
+                throw new IllegalArgumentException("Invalid timeout");
+            }
         }
     }
 }

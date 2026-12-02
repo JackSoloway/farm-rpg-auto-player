@@ -57,8 +57,9 @@ public class GameAuthService {
 
             var loginResponse = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (!loginResponse.body().equals(_successLoginBody))
+            if (!loginResponse.body().equals(_successLoginBody)) {
                 throw new GameAuthFailedException(HttpStatus.UNAUTHORIZED);
+            }
 
             var gameCookie = new GameCookie(extractCookies(cookieManager));
             var session = saveOrUpdateSession(loginRequest.username(), gameCookie);
