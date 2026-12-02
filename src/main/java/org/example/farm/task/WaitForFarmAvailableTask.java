@@ -3,15 +3,11 @@ package org.example.farm.task;
 import org.example.farm.*;
 import org.example.worker.task.*;
 import java.time.Duration;
-import java.util.Objects;
 
 /** Waits for somebody else to clear pre-existing crops, regardless of their ripeness. */
 public record WaitForFarmAvailableTask(FarmState initialState,
                                       Duration pollInterval) implements Task<FarmState> {
     public WaitForFarmAvailableTask {
-        Objects.requireNonNull(initialState);
-        Objects.requireNonNull(pollInterval);
-
         if (pollInterval.isZero() || pollInterval.isNegative()) {
             throw new IllegalArgumentException("Invalid poll interval");
         }

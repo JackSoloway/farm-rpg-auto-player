@@ -2,13 +2,10 @@ package org.example.farm.task;
 
 import org.example.farm.*;
 import org.example.worker.task.*;
-import java.util.Objects;
 
 public record CheckFarmGoalTask(long cropItemId, FarmGoal goal,
                                long collectedByWorker) implements Task<FarmGoalCheck> {
     public CheckFarmGoalTask {
-        Objects.requireNonNull(goal);
-
         if (cropItemId <= 0 || collectedByWorker < 0) {
             throw new IllegalArgumentException("Invalid goal check parameters");
         }

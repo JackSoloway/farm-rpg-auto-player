@@ -1,7 +1,6 @@
 package org.example.stringParser;
 
 import java.math.BigDecimal;
-import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -15,7 +14,7 @@ public final class StringParser<T> {
     private final Class<T> targetType;
 
     public StringParser(Class<T> targetType) {
-        this.targetType = Objects.requireNonNull(targetType, "targetType");
+        this.targetType = targetType;
 
         if (!SUPPORTED_TYPES.contains(targetType)) {
             throw new IllegalArgumentException("Unsupported type: " + targetType.getTypeName());
@@ -31,9 +30,6 @@ public final class StringParser<T> {
      * other boolean text returns found=true, converted=false.
      */
     public ParseResult<T> tryGetValue(String text, StringTemplate template, String valueRegex) {
-        Objects.requireNonNull(text, "text");
-        Objects.requireNonNull(template, "template");
-        Objects.requireNonNull(valueRegex, "valueRegex");
         Pattern pattern = Pattern.compile(Pattern.quote(template.prefix())
                 + "(" + valueRegex + ")" + Pattern.quote(template.suffix()));
         Matcher matcher = pattern.matcher(text);

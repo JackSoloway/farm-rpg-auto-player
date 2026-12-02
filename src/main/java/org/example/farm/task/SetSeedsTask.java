@@ -4,13 +4,8 @@ import org.example.farm.*;
 import org.example.gameHttp.GameHttpResult;
 import org.example.worker.task.*;
 import java.net.http.HttpRequest;
-import java.util.Objects;
 
 public record SetSeedsTask(CropDefinition crop) implements Task<Boolean> {
-    public SetSeedsTask {
-        Objects.requireNonNull(crop);
-    }
-
     @Override
     public Boolean run(TaskContext context) {
         return context.request(buildRequest(context), true, this::parseResponse);

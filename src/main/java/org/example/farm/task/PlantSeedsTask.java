@@ -4,12 +4,9 @@ import org.example.farm.*;
 import org.example.gameHttp.GameHttpResult;
 import org.example.worker.task.*;
 import java.net.http.HttpRequest;
-import java.util.Objects;
 
 public record PlantSeedsTask(CropDefinition crop, int plots) implements Task<PlantingResult> {
     public PlantSeedsTask {
-        Objects.requireNonNull(crop);
-
         if (plots <= 0) {
             throw new IllegalArgumentException("Planting plots must be positive");
         }

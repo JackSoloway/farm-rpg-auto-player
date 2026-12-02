@@ -4,12 +4,9 @@ import org.example.farm.*;
 import org.example.gameHttp.GameHttpResult;
 import org.example.worker.task.*;
 import java.net.http.HttpRequest;
-import java.util.Objects;
 
 public record BuySeedsTask(CropDefinition crop, long quantity) implements Task<Long> {
     public BuySeedsTask {
-        Objects.requireNonNull(crop);
-
         if (quantity <= 0) {
             throw new IllegalArgumentException("Purchase quantity must be positive");
         }

@@ -6,17 +6,14 @@ import java.net.http.HttpRequest;
 import java.util.function.Function;
 import java.io.IOException;
 import java.time.Duration;
-import java.util.Objects;
-import java.util.concurrent.atomic.AtomicBoolean;
 
-/** A context belongs to one worker. Calls and waits run synchronously on its caller's thread. */
+/** A context belongs to one worker and is used only on its caller's thread, including cancellation. */
 public class TaskContext {
     private final GameHttpClient client;
     private final GameCookie cookie;
     private final Duration requestDelay;
     private final WaitSupport time;
-    private final AtomicBoolean cancelled = new AtomicBoolean();
-    private final AtomicBoolean requesting = new AtomicBoolean();
+    private boolean cancelled;
     private boolean hasRequested;
     private long lastRequestEnd;
 
@@ -25,16 +22,16 @@ public class TaskContext {
     }
 
     public TaskContext(GameHttpClient client, GameCookie cookie, Duration requestDelay, WaitSupport time) {
-        this.client = Objects.requireNonNull(client);
-        this.cookie = Objects.requireNonNull(cookie);
-        this.requestDelay = Objects.requireNonNull(requestDelay);
+        this.client = client;
+        this.cookie = cookie;
+        this.requestDelay = requestDelay;
 
         if (requestDelay.isNegative()) {
             throw new IllegalArgumentException("Negative request delay");
         }
 
         requestDelay.toNanos();
-        this.time = Objects.requireNonNull(time);
+        this.time = time;
     }
 
     public HttpRequest.Builder requestBuilder(URI uri) {
@@ -43,9 +40,6 @@ public class TaskContext {
 
     /** The task supplies the request and response parser; context only handles execution. */
     public <T> T request(HttpRequest request, boolean changesGame, Function<GameHttpResult, T> parser) {
-        Objects.requireNonNull(request);
-        Objects.requireNonNull(parser);
-
         return request(changesGame, () -> {
             var response = client.send(request);
 
@@ -67,18 +61,16 @@ public class TaskContext {
     }
 
     public void cancel() {
-        cancelled.set(true);
+        cancelled = true;
     }
 
     public void checkCancelled() {
-        if (cancelled.get() || Thread.currentThread().isInterrupted()) {
+        if (cancelled || Thread.currentThread().isInterrupted()) {
             throw TaskFailureException.of(TaskError.Code.CANCELLED, "Worker cancelled");
         }
     }
 
     public void waitFor(Duration duration) {
-        Objects.requireNonNull(duration);
-
         if (duration.isNegative()) {
             throw new IllegalArgumentException("Negative wait");
         }
@@ -104,49 +96,41 @@ public class TaskContext {
 
     /** No automatic retry, especially when a mutation may already have reached the game. */
     public <T> T request(boolean changesGame, Request<T> request) {
-        if (!requesting.compareAndSet(false, true)) {
-            throw new IllegalStateException("Only one request at a time is allowed");
+        checkCancelled();
+
+        if (hasRequested) {
+            long elapsed = Math.max(0, time.nanoTime() - lastRequestEnd);
+
+            if (elapsed < requestDelay.toNanos()) {
+                waitFor(Duration.ofNanos(requestDelay.toNanos() - elapsed));
+            }
         }
 
+        checkCancelled();
+
         try {
-            checkCancelled();
-
-            if (hasRequested) {
-                long elapsed = Math.max(0, time.nanoTime() - lastRequestEnd);
-
-                if (elapsed < requestDelay.toNanos()) {
-                    waitFor(Duration.ofNanos(requestDelay.toNanos() - elapsed));
-                }
+            return request.send();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw TaskFailureException.of(changesGame ? TaskError.Code.ACTION_RESULT_UNKNOWN
+                    : TaskError.Code.CANCELLED, "Request interrupted");
+        } catch (IOException e) {
+            throw TaskFailureException.of(changesGame ? TaskError.Code.ACTION_RESULT_UNKNOWN
+                    : TaskError.Code.TRANSPORT_ERROR, "Game request failed; no retry was sent");
+        } catch (TaskFailureException e) {
+            if (changesGame && (e.error().code() == TaskError.Code.INVALID_RESPONSE
+                    || e.error().code() == TaskError.Code.HTTP_ERROR)) {
+                throw TaskFailureException.of(TaskError.Code.ACTION_RESULT_UNKNOWN,
+                        "Game action could not be confirmed; no retry was sent");
             }
 
-            checkCancelled();
-
-            try {
-                return Objects.requireNonNull(request.send());
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw TaskFailureException.of(changesGame ? TaskError.Code.ACTION_RESULT_UNKNOWN
-                        : TaskError.Code.CANCELLED, "Request interrupted");
-            } catch (IOException e) {
-                throw TaskFailureException.of(changesGame ? TaskError.Code.ACTION_RESULT_UNKNOWN
-                        : TaskError.Code.TRANSPORT_ERROR, "Game request failed; no retry was sent");
-            } catch (TaskFailureException e) {
-                if (changesGame && (e.error().code() == TaskError.Code.INVALID_RESPONSE
-                        || e.error().code() == TaskError.Code.HTTP_ERROR)) {
-                    throw TaskFailureException.of(TaskError.Code.ACTION_RESULT_UNKNOWN,
-                            "Game action could not be confirmed; no retry was sent");
-                }
-
-                throw e;
-            } catch (RuntimeException e) {
-                throw TaskFailureException.of(changesGame ? TaskError.Code.ACTION_RESULT_UNKNOWN
-                        : TaskError.Code.INVALID_RESPONSE, "Game response could not be interpreted");
-            } finally {
-                hasRequested = true;
-                lastRequestEnd = time.nanoTime();
-            }
+            throw e;
+        } catch (RuntimeException e) {
+            throw TaskFailureException.of(changesGame ? TaskError.Code.ACTION_RESULT_UNKNOWN
+                    : TaskError.Code.INVALID_RESPONSE, "Game response could not be interpreted");
         } finally {
-            requesting.set(false);
+            hasRequested = true;
+            lastRequestEnd = time.nanoTime();
         }
     }
 

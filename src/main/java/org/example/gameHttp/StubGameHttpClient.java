@@ -3,7 +3,6 @@ package org.example.gameHttp;
 import java.net.http.HttpRequest;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /** Offline client: returns the supplied response and records requests without accessing the network. */
 public final class StubGameHttpClient implements GameHttpClient {
@@ -11,12 +10,12 @@ public final class StubGameHttpClient implements GameHttpClient {
     private final List<HttpRequest> requests = new ArrayList<>();
 
     public StubGameHttpClient(GameHttpResult result) {
-        this.result = Objects.requireNonNull(result);
+        this.result = result;
     }
 
     @Override
     public GameHttpResult send(HttpRequest request) {
-        requests.add(Objects.requireNonNull(request));
+        requests.add(request);
         return result;
     }
 

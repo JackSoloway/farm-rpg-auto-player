@@ -1,7 +1,5 @@
 package org.example.worker.task;
 
-import java.util.Objects;
-
 public sealed interface TaskResult<T> {
     default T requireValue() {
         return switch (this) {
@@ -11,14 +9,8 @@ public sealed interface TaskResult<T> {
     }
 
     record Success<T>(T value) implements TaskResult<T> {
-        public Success {
-            Objects.requireNonNull(value);
-        }
     }
 
     record Failure<T>(TaskError error) implements TaskResult<T> {
-        public Failure {
-            Objects.requireNonNull(error);
-        }
     }
 }

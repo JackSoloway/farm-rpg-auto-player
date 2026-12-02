@@ -3,7 +3,6 @@ package org.example.worker;
 import org.example.worker.task.TaskContext;
 import org.example.worker.task.TaskError;
 import org.example.worker.task.TaskFailureException;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** One goal, one execution on the caller's thread. Owns neither a queue nor a thread. */
@@ -13,10 +12,10 @@ public abstract class Worker {
     private volatile WorkerResult result;
 
     protected Worker(TaskContext context) {
-        this.context = Objects.requireNonNull(context);
+        this.context = context;
     }
 
-    public final WorkerResult execute() {
+    public final WorkerResult run() {
         if (!state.compareAndSet(State.NEW, State.RUNNING)) {
             throw new IllegalStateException("Worker can only execute once");
         }
@@ -25,7 +24,7 @@ public abstract class Worker {
 
         try {
             context.checkCancelled();
-            outcome = Objects.requireNonNull(doWork());
+            outcome = runInternal();
         } catch (TaskFailureException e) {
             outcome = WorkerResult.failed(e.error());
         } catch (RuntimeException e) {
@@ -50,7 +49,7 @@ public abstract class Worker {
         return result;
     }
 
-    protected abstract WorkerResult doWork();
+    protected abstract WorkerResult runInternal();
 
     public enum State {
         NEW,

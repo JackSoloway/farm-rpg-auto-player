@@ -1,6 +1,5 @@
 package org.example.gameHtmlParser;
 
-import java.util.Objects;
 import org.example.gameHttp.GameHttpResult;
 import org.example.stringParser.ParseResult;
 import org.example.stringParser.StringParser;
@@ -15,7 +14,6 @@ public final class GameHtmlParser<T> {
     }
 
     public ParseResult<T> tryGetValue(GameHttpResult html, StringTemplate template, String valueRegex) {
-        Objects.requireNonNull(html, "html");
         return stringParser.tryGetValue(html.getBody(), template, valueRegex);
     }
 }

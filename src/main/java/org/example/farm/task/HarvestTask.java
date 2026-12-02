@@ -4,13 +4,8 @@ import org.example.farm.*;
 import org.example.gameHttp.GameHttpResult;
 import org.example.worker.task.*;
 import java.net.http.HttpRequest;
-import java.util.Objects;
 
 public record HarvestTask(CropDefinition crop) implements Task<HarvestResult> {
-    public HarvestTask {
-        Objects.requireNonNull(crop);
-    }
-
     @Override
     public HarvestResult run(TaskContext context) {
         return context.request(buildRequest(context), true, this::parseResponse);

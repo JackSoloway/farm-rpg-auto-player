@@ -1,13 +1,11 @@
 package org.example.worker.task;
 
-import java.util.Objects;
-
 /** Internal propagation of a typed failure through composite tasks. */
 public final class TaskFailureException extends RuntimeException {
     private final TaskError error;
 
     public TaskFailureException(TaskError error) {
-        super(Objects.requireNonNull(error).message());
+        super(error.message());
         this.error = error;
     }
 
