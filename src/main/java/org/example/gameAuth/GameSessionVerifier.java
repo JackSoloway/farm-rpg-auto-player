@@ -1,7 +1,8 @@
 package org.example.gameAuth;
 
 import org.example.gameHttp.GameCookie;
-import org.example.gameHttp.GameHttpClientGet;
+import org.example.gameHttp.GameRequests;
+import org.example.gameHttp.RealGameHttpClient;
 import org.example.gameHtmlParser.GameHtmlParser;
 import org.example.stringParser.StringTemplate;
 import org.example.utils.GamePageURI;
@@ -16,7 +17,8 @@ public class GameSessionVerifier {
             return false;
         }
 
-        var response = new GameHttpClientGet(GamePageURI.INVENTORY_URI, cookie, Duration.ofSeconds(20)).send();
+        var request = GameRequests.builder(GamePageURI.INVENTORY_URI, cookie, Duration.ofSeconds(20)).GET().build();
+        var response = new RealGameHttpClient().send(request);
 
         if (response.statusCode() >= 300 && response.statusCode() < 400
                 || response.statusCode() == 401 || response.statusCode() == 403) {

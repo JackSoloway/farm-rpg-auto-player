@@ -7,7 +7,9 @@ public record FarmState(int totalPlots, int freePlots, Map<Long, Integer> occupi
     public FarmState {
         occupiedByCrop = Map.copyOf(occupiedByCrop);
 
-        if (totalPlots < 0 || freePlots < 0 || freePlots > totalPlots
+        if (totalPlots < 0
+                || freePlots < 0
+                || freePlots > totalPlots
                 || occupiedByCrop.entrySet().stream().anyMatch(e -> e.getKey() <= 0 || e.getValue() <= 0)
                 || occupiedByCrop.values().stream().mapToLong(Integer::longValue).sum() != totalPlots - freePlots) {
             throw new IllegalArgumentException("Inconsistent farm state");

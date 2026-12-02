@@ -1,13 +1,12 @@
 package org.example.farm.task;
 
-import org.example.farm.FarmGameClient;
+import org.example.farm.*;
+import org.example.gameHttp.GameHttpResult;
 import org.example.worker.task.*;
-import java.util.Objects;
+import java.net.http.HttpRequest;
 
-public record GetItemQuantityTask(FarmGameClient client, long itemId) implements Task<Long> {
+public record GetItemQuantityTask(long itemId) implements Task<Long> {
     public GetItemQuantityTask {
-        Objects.requireNonNull(client);
-
         if (itemId <= 0) {
             throw new IllegalArgumentException("Invalid game item ID");
         }
@@ -15,12 +14,18 @@ public record GetItemQuantityTask(FarmGameClient client, long itemId) implements
 
     @Override
     public Long run(TaskContext context) {
-        long quantity = context.request(false, () -> client.itemQuantity(context.cookie(), itemId));
+        return context.request(buildRequest(context), false, this::parseResponse);
+    }
 
-        if (quantity < 0) {
-            throw TaskFailureException.of(TaskError.Code.INVALID_RESPONSE, "Negative item quantity");
-        }
+    private HttpRequest buildRequest(TaskContext context) {
+        // TODO: Set URL/method and encode itemId in the request.
+        // Build using context.requestBuilder(URI.create("...")); this adds session and timeout.
+        throw TaskFailureException.of(TaskError.Code.NOT_CONFIGURED, "TODO: Configure GetItemQuantityTask request");
+    }
 
-        return quantity;
+    private Long parseResponse(GameHttpResult response) {
+        // TODO: Parse quantity with existing GameHtmlParser; distinguish confirmed zero from missing data.
+        // HTTP 200 alone is not confirmation. Use INVALID_RESPONSE for an unreadable body.
+        throw TaskFailureException.of(TaskError.Code.NOT_CONFIGURED, "TODO: Configure GetItemQuantityTask response parser");
     }
 }

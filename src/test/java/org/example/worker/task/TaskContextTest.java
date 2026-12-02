@@ -1,6 +1,6 @@
 package org.example.worker.task;
 
-import org.example.gameHttp.GameCookie;
+import org.example.gameHttp.*;
 import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.time.Duration;
@@ -12,7 +12,7 @@ class TaskContextTest {
     @Test
     void compositeTasksShareRequestDelayAndRunOnCallingThread() {
         var time = new FakeTime();
-        var context = new TaskContext(new GameCookie("test=offline"), Duration.ofSeconds(2), time);
+        var context = new TaskContext(new StubGameHttpClient(new GameHttpResult(200, "offline")), new GameCookie("test=offline"), Duration.ofSeconds(2), time);
         var starts = new ArrayList<Long>();
         Thread caller = Thread.currentThread();
 
@@ -31,7 +31,7 @@ class TaskContextTest {
     @Test
     void longWaitAlreadySatisfiesRequestDelay() {
         var time = new FakeTime();
-        var context = new TaskContext(new GameCookie("test=offline"), Duration.ofSeconds(2), time);
+        var context = new TaskContext(new StubGameHttpClient(new GameHttpResult(200, "offline")), new GameCookie("test=offline"), Duration.ofSeconds(2), time);
         context.request(false, () -> true);
         new WaitTask(Duration.ofSeconds(5)).execute(context).requireValue();
         context.request(false, () -> true);
@@ -40,7 +40,7 @@ class TaskContextTest {
 
     @Test
     void requestFailuresAreTypedWithoutAutomaticRetries() {
-        var context = new TaskContext(new GameCookie("test=offline"), Duration.ZERO);
+        var context = new TaskContext(new StubGameHttpClient(new GameHttpResult(200, "offline")), new GameCookie("test=offline"), Duration.ZERO);
 
         for (boolean mutation : new boolean[]{false, true}) {
             Task<Boolean> task = ctx -> ctx.request(mutation, () -> { throw new IOException("offline"); });
@@ -53,7 +53,7 @@ class TaskContextTest {
 
     @Test
     void interruptedMutationPreservesUnknownOutcomeAndInterruptFlag() {
-        var context = new TaskContext(new GameCookie("test=offline"), Duration.ZERO);
+        var context = new TaskContext(new StubGameHttpClient(new GameHttpResult(200, "offline")), new GameCookie("test=offline"), Duration.ZERO);
 
         try {
             Task<Boolean> task = ctx -> ctx.request(true, () -> { throw new InterruptedException(); });
@@ -78,7 +78,7 @@ class TaskContextTest {
             }
         };
 
-        var context = new TaskContext(new GameCookie("test=offline"), Duration.ZERO, time);
+        var context = new TaskContext(new StubGameHttpClient(new GameHttpResult(200, "offline")), new GameCookie("test=offline"), Duration.ZERO, time);
 
         try {
             var failure = assertInstanceOf(TaskResult.Failure.class, new WaitTask(Duration.ofSeconds(1)).execute(context));

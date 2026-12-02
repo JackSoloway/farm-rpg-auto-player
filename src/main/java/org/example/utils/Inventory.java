@@ -1,18 +1,20 @@
 package org.example.utils;
 
 import org.example.gameHtmlParser.GameHtmlParser;
-import org.example.gameHttp.GameHttpClientGet;
+import org.example.gameHttp.GameRequests;
+import org.example.gameHttp.RealGameHttpClient;
 import org.example.gameHttp.GameCookie;
 import org.example.stringParser.StringTemplate;
 
 import java.io.IOException;
+import java.time.Duration;
 
 public class Inventory {
     private static final String inventorySizeTemplate = "you cannot have more than <strong>***</strong> of any";
 
     public int getInventorySize(GameCookie gameCookie) throws IOException, InterruptedException {
-        var client = new GameHttpClientGet(GamePageURI.INVENTORY_URI, gameCookie);
-        var response = client.send();
+        var request = GameRequests.builder(GamePageURI.INVENTORY_URI, gameCookie, Duration.ofSeconds(20)).GET().build();
+        var response = new RealGameHttpClient().send(request);
 
         if (!response.success()) {
             throw new IOException("Failed to retrieve inventory: HTTP " + response.statusCode());

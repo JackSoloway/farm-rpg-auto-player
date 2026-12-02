@@ -6,10 +6,9 @@ import java.time.Duration;
 import java.util.Objects;
 
 /** Waits for somebody else to clear pre-existing crops, regardless of their ripeness. */
-public record WaitForFarmAvailableTask(FarmGameClient client, FarmState initialState,
+public record WaitForFarmAvailableTask(FarmState initialState,
                                       Duration pollInterval) implements Task<FarmState> {
     public WaitForFarmAvailableTask {
-        Objects.requireNonNull(client);
         Objects.requireNonNull(initialState);
         Objects.requireNonNull(pollInterval);
 
@@ -29,8 +28,8 @@ public record WaitForFarmAvailableTask(FarmGameClient client, FarmState initialS
                 throw TaskFailureException.of(TaskError.Code.GAME_REJECTED, "No planting plots are available");
             }
 
-            new WaitTask(pollInterval).execute(context).requireValue();
-            state = new GetFarmStateTask(client).execute(context).requireValue();
+            context.execute(new WaitTask(pollInterval));
+            state = context.execute(new GetFarmStateTask());
         }
 
         return state;

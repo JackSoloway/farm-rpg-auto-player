@@ -1,13 +1,17 @@
 package org.example.worker.task;
 
-import org.example.gameHttp.GameCookie;
+import org.example.gameHttp.*;
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.util.function.Function;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** A context belongs to one worker. Calls and waits run synchronously on its caller's thread. */
-public final class TaskContext {
+public class TaskContext {
+    private final GameHttpClient client;
     private final GameCookie cookie;
     private final Duration requestDelay;
     private final WaitSupport time;
@@ -16,11 +20,12 @@ public final class TaskContext {
     private boolean hasRequested;
     private long lastRequestEnd;
 
-    public TaskContext(GameCookie cookie, Duration requestDelay) {
-        this(cookie, requestDelay, WaitSupport.system());
+    public TaskContext(GameHttpClient client, GameCookie cookie, Duration requestDelay) {
+        this(client, cookie, requestDelay, WaitSupport.system());
     }
 
-    public TaskContext(GameCookie cookie, Duration requestDelay, WaitSupport time) {
+    public TaskContext(GameHttpClient client, GameCookie cookie, Duration requestDelay, WaitSupport time) {
+        this.client = Objects.requireNonNull(client);
         this.cookie = Objects.requireNonNull(cookie);
         this.requestDelay = Objects.requireNonNull(requestDelay);
 
@@ -32,8 +37,33 @@ public final class TaskContext {
         this.time = Objects.requireNonNull(time);
     }
 
+    public HttpRequest.Builder requestBuilder(URI uri) {
+        return GameRequests.builder(uri, cookie, Duration.ofSeconds(20));
+    }
+
+    /** The task supplies the request and response parser; context only handles execution. */
+    public <T> T request(HttpRequest request, boolean changesGame, Function<GameHttpResult, T> parser) {
+        Objects.requireNonNull(request);
+        Objects.requireNonNull(parser);
+
+        return request(changesGame, () -> {
+            var response = client.send(request);
+
+            if (!response.success()) {
+                throw TaskFailureException.of(TaskError.Code.HTTP_ERROR,
+                        "Game returned HTTP " + response.statusCode());
+            }
+
+            return parser.apply(response);
+        });
+    }
+
     public GameCookie cookie() {
         return cookie;
+    }
+
+    public <T> T execute(Task<T> task) {
+        return task.execute(this).requireValue();
     }
 
     public void cancel() {

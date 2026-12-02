@@ -4,10 +4,9 @@ import org.example.farm.*;
 import org.example.worker.task.*;
 import java.util.Objects;
 
-public record CheckFarmGoalTask(FarmGameClient client, long cropItemId, FarmGoal goal,
+public record CheckFarmGoalTask(long cropItemId, FarmGoal goal,
                                long collectedByWorker) implements Task<FarmGoalCheck> {
     public CheckFarmGoalTask {
-        Objects.requireNonNull(client);
         Objects.requireNonNull(goal);
 
         if (cropItemId <= 0 || collectedByWorker < 0) {
@@ -17,8 +16,8 @@ public record CheckFarmGoalTask(FarmGameClient client, long cropItemId, FarmGoal
 
     @Override
     public FarmGoalCheck run(TaskContext context) {
-        long limit = new GetInventoryLimitTask(client).execute(context).requireValue();
-        long quantity = new GetItemQuantityTask(client, cropItemId).execute(context).requireValue();
+        long limit = context.execute(new GetInventoryLimitTask());
+        long quantity = context.execute(new GetItemQuantityTask(cropItemId));
 
         if (quantity >= limit) {
             return new FarmGoalCheck(FarmGoalCheck.CompletionReason.INVENTORY_FULL, limit, quantity);

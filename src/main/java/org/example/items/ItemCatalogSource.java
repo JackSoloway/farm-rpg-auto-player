@@ -1,7 +1,8 @@
 package org.example.items;
 
 import org.example.gameHttp.GameCookie;
-import org.example.gameHttp.GameHttpClientGet;
+import org.example.gameHttp.GameRequests;
+import org.example.gameHttp.RealGameHttpClient;
 import org.example.gameHttp.GameHttpResult;
 import org.springframework.stereotype.Component;
 import org.springframework.http.HttpStatus;
@@ -13,9 +14,10 @@ import java.time.Duration;
 @Component
 public class ItemCatalogSource {
     public String load(GameCookie cookie) throws IOException, InterruptedException {
-        var response = new GameHttpClientGet(
+        var request = GameRequests.builder(
                 URI.create("https://farmrpg.com/wiki.php?page=Everything+2"),
-                cookie, Duration.ofSeconds(45)).send();
+                cookie, Duration.ofSeconds(45)).GET().build();
+        var response = new RealGameHttpClient().send(request);
         return bodyForParsing(response);
     }
 

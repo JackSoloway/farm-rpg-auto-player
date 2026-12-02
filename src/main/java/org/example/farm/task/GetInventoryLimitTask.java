@@ -1,22 +1,29 @@
 package org.example.farm.task;
 
-import org.example.farm.FarmGameClient;
+import org.example.gameHtmlParser.GameHtmlParser;
+import org.example.gameHttp.GameHttpResult;
+import org.example.stringParser.StringTemplate;
 import org.example.worker.task.*;
-import java.util.Objects;
+import java.net.URI;
 
-public record GetInventoryLimitTask(FarmGameClient client) implements Task<Long> {
-    public GetInventoryLimitTask {
-        Objects.requireNonNull(client);
-    }
+public record GetInventoryLimitTask() implements Task<Long> {
+    private static final URI URL = URI.create("https://farmrpg.com/inventory.php");
+    private static final String TEMPLATE = "you cannot have more than <strong>***</strong> of any";
 
     @Override
     public Long run(TaskContext context) {
-        long limit = context.request(false, () -> client.inventoryLimit(context.cookie()));
+        var request = context.requestBuilder(URL).GET().build();
+        return context.request(request, false, this::parseResponse);
+    }
 
-        if (limit <= 0) {
+    private Long parseResponse(GameHttpResult response) {
+        var parsed = new GameHtmlParser<>(Long.class).tryGetValue(response,
+                new StringTemplate(TEMPLATE), "(?s:.*?)");
+
+        if (!parsed.success() || parsed.value() <= 0) {
             throw TaskFailureException.of(TaskError.Code.INVALID_RESPONSE, "Invalid inventory limit");
         }
 
-        return limit;
+        return parsed.value();
     }
 }

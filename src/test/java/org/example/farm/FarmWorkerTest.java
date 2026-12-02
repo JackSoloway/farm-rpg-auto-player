@@ -1,6 +1,7 @@
 package org.example.farm;
 
-import org.example.gameHttp.GameCookie;
+import org.example.gameHttp.*;
+import org.example.farm.task.*;
 import org.example.worker.Worker;
 import org.example.worker.task.*;
 import org.junit.jupiter.api.Test;
@@ -9,15 +10,15 @@ import java.time.Duration;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Entirely offline: no HttpFarmGameClient and no real sleeps. */
+/** Offline worker control-flow tests. Unknown game operations are substituted until their TODOs are filled. */
 class FarmWorkerTest {
     private static final CropDefinition CROP = new CropDefinition(10, 20, "crop-selection");
     private final FakeTime time = new FakeTime();
     private final FakeGame game = new FakeGame();
-    private final TaskContext context = new TaskContext(new GameCookie("test=offline"), Duration.ZERO, time);
+    private final TaskContext context = new FakeContext();
 
     private FarmWorker worker(FarmGoal goal) {
-        return new FarmWorker(CROP, goal, context, game, new FarmSettings(Duration.ofSeconds(7)));
+        return new FarmWorker(CROP, goal, context, new FarmSettings(Duration.ofSeconds(7)));
     }
 
     @Test
@@ -169,7 +170,45 @@ class FarmWorkerTest {
         assertFalse(game.planted);
     }
 
-    private class FakeGame implements FarmGameClient {
+    /** Only unfinished HTTP operations are substituted; composite tasks and worker run unchanged. */
+    private class FakeContext extends TaskContext {
+        FakeContext() {
+            super(request -> new GameHttpResult(200,
+                    "you cannot have more than <strong>" + game.inventoryLimit(null) + "</strong> of any"),
+                    new GameCookie("test=offline"), Duration.ZERO, time);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> T execute(Task<T> task) {
+            checkCancelled();
+            Object result;
+
+            if (task instanceof GetItemQuantityTask quantity) {
+                result = request(false, () -> game.itemQuantity(cookie(), quantity.itemId()));
+
+                if ((Long) result < 0) {
+                    throw TaskFailureException.of(TaskError.Code.INVALID_RESPONSE, "Negative stock");
+                }
+            } else if (task instanceof GetFarmStateTask) {
+                result = request(false, () -> game.farmState(cookie()));
+            } else if (task instanceof BuySeedsTask buy) {
+                result = request(true, () -> game.buySeeds(cookie(), buy.crop(), buy.quantity()));
+            } else if (task instanceof SetSeedsTask set) {
+                result = request(true, () -> game.setSeeds(cookie(), set.crop()));
+            } else if (task instanceof PlantSeedsTask plant) {
+                result = request(true, () -> game.plant(cookie(), plant.crop(), plant.plots()));
+            } else if (task instanceof HarvestTask harvest) {
+                result = request(true, () -> game.harvest(cookie(), harvest.crop()));
+            } else {
+                return super.execute(task);
+            }
+
+            return (T) result;
+        }
+    }
+
+    private class FakeGame {
         final List<String> calls = new ArrayList<>();
         final Deque<FarmState> farmStates = new ArrayDeque<>();
         long limit = 100, stock, seeds;
@@ -209,14 +248,14 @@ class FarmWorkerTest {
             return quantity;
         }
 
-        public Confirmation setSeeds(GameCookie cookie, CropDefinition crop) {
+        public Boolean setSeeds(GameCookie cookie, CropDefinition crop) {
             calls.add("set");
 
             if (rejectSelection) {
                 throw TaskFailureException.of(TaskError.Code.GAME_REJECTED, "Selection rejected");
             }
 
-            return Confirmation.CONFIRMED;
+            return true;
         }
 
         public PlantingResult plant(GameCookie cookie, CropDefinition crop, int plots) {
