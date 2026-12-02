@@ -36,7 +36,7 @@ public final class FarmWorker extends Worker {
             var check = setStageAndExecuteTask(Stage.CHECK_GOAL, new CheckFarmGoalTask(crop.cropItemId(), goal, collected));
 
             if (check.completed()) {
-                return WorkerResult.completed(check.reason().name());
+                return WorkerResult.completed(check.reason());
             }
 
             if (emptyHarvest) {

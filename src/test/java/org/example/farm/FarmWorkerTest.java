@@ -3,6 +3,7 @@ package org.example.farm;
 import org.example.gameHttp.*;
 import org.example.farm.task.*;
 import org.example.worker.Worker;
+import org.example.worker.CompletionReason;
 import org.example.worker.task.*;
 import org.junit.jupiter.api.Test;
 import java.io.IOException;
@@ -25,7 +26,7 @@ class FarmWorkerTest {
     void alreadyReachedStockDoesNotTouchSeedsOrPlotsAndCannotRunTwice() {
         game.stock = 12;
         var worker = worker(new FarmGoal.ReachStock(10));
-        assertEquals("TARGET_REACHED", worker.run().reason());
+        assertEquals(CompletionReason.TARGET_REACHED, worker.run().reason());
         assertEquals(List.of("limit", "stock"), game.calls);
         assertEquals(Worker.State.COMPLETED, worker.state());
         assertEquals(worker.state(), worker.result().state());
@@ -37,7 +38,7 @@ class FarmWorkerTest {
         for (FarmGoal goal : List.of(new FarmGoal.GrowAmount(500), new FarmGoal.ReachStock(500), new FarmGoal.FillInventory())) {
             game.calls.clear();
             game.stock = game.limit;
-            assertEquals("INVENTORY_FULL", worker(goal).run().reason());
+            assertEquals(CompletionReason.INVENTORY_FULL, worker(goal).run().reason());
             assertEquals(List.of("limit", "stock"), game.calls);
         }
     }
@@ -47,7 +48,7 @@ class FarmWorkerTest {
         game.stock = 50;
         game.seeds = 1;
         var worker = worker(new FarmGoal.GrowAmount(3));
-        assertEquals("TARGET_REACHED", worker.run().reason());
+        assertEquals(CompletionReason.TARGET_REACHED, worker.run().reason());
         assertEquals(4, worker.collected());
         assertEquals(54, game.stock);
         assertEquals(List.of(
@@ -69,7 +70,7 @@ class FarmWorkerTest {
     void reachingCapacityDuringGrowthStillHarvestsBeforeCheckingGoal() {
         game.onPlant = () -> game.stock = game.limit;
         var worker = worker(new FarmGoal.GrowAmount(500));
-        assertEquals("INVENTORY_FULL", worker.run().reason());
+        assertEquals(CompletionReason.INVENTORY_FULL, worker.run().reason());
         assertEquals(1, game.harvests);
         assertEquals(0, worker.collected());
         assertEquals(List.of("limit", "stock", "seeds", "farm", "buy:2", "set", "plant:2", "harvest", "limit", "stock"), game.calls);
@@ -80,7 +81,7 @@ class FarmWorkerTest {
     void fillsInventoryAcrossCyclesAndCountsOnlyCreditedHarvest() {
         game.limit = 3;
         var worker = worker(new FarmGoal.FillInventory());
-        assertEquals("INVENTORY_FULL", worker.run().reason());
+        assertEquals(CompletionReason.INVENTORY_FULL, worker.run().reason());
         assertEquals(3, worker.collected());
         assertEquals(2, game.harvests);
     }
@@ -117,6 +118,7 @@ class FarmWorkerTest {
         var worker = worker(new FarmGoal.FillInventory());
         worker.cancel();
         assertEquals(Worker.State.CANCELLED, worker.run().state());
+        assertEquals(CompletionReason.CANCELLED, worker.result().reason());
         assertTrue(game.calls.isEmpty());
     }
 
@@ -143,6 +145,7 @@ class FarmWorkerTest {
         game.purchaseTimeout = true;
         var result = worker(new FarmGoal.GrowAmount(1)).run();
         assertEquals(Worker.State.FAILED, result.state());
+        assertEquals(CompletionReason.ERROR, result.reason());
         assertEquals(TaskError.Code.ACTION_RESULT_UNKNOWN, result.error().code());
         assertEquals(List.of("limit", "stock", "seeds", "farm", "buy:2"), game.calls);
     }

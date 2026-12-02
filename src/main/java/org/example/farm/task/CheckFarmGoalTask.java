@@ -1,6 +1,7 @@
 package org.example.farm.task;
 
 import org.example.farm.*;
+import org.example.worker.CompletionReason;
 import org.example.worker.task.*;
 
 public record CheckFarmGoalTask(long cropItemId, FarmGoal goal,
@@ -17,7 +18,7 @@ public record CheckFarmGoalTask(long cropItemId, FarmGoal goal,
         long quantity = context.execute(new GetItemQuantityTask(cropItemId));
 
         if (quantity >= limit) {
-            return new FarmGoalCheck(FarmGoalCheck.CompletionReason.INVENTORY_FULL, limit, quantity);
+            return new FarmGoalCheck(CompletionReason.INVENTORY_FULL, limit, quantity);
         }
 
         boolean reached = switch (goal) {
@@ -26,6 +27,6 @@ public record CheckFarmGoalTask(long cropItemId, FarmGoal goal,
             case FarmGoal.FillInventory ignored -> false;
         };
 
-        return new FarmGoalCheck(reached ? FarmGoalCheck.CompletionReason.TARGET_REACHED : null, limit, quantity);
+        return new FarmGoalCheck(reached ? CompletionReason.TARGET_REACHED : null, limit, quantity);
     }
 }
