@@ -1,23 +1,29 @@
 package org.example.items;
 
-import org.example.gameHttp.GameCookie;
-import org.example.gameHttp.GameRequests;
-import org.example.gameHttp.RealGameHttpClient;
-import org.example.gameHttp.GameHttpResult;
+import org.example.gameHttp.*;
+import org.example.utils.GamePageURI;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
-import java.net.URI;
 import java.time.Duration;
 
 @Component
 public class ItemCatalogSource {
+    private final GameHttpClient client;
+    private final Duration timeout;
+
+    public ItemCatalogSource(
+            GameHttpClient client,
+            @Qualifier("gameRequestTimeout") Duration timeout) {
+        this.client = client;
+        this.timeout = timeout;
+    }
+
     public String load(GameCookie cookie) throws IOException, InterruptedException {
-        var request = GameRequests.builder(
-                URI.create("https://farmrpg.com/wiki.php?page=Everything+2"),
-                cookie, Duration.ofSeconds(45)).GET().build();
-        var response = new RealGameHttpClient().send(request);
+        var request = GameRequests.builder(GamePageURI.ITEMS_WIKI_URI, cookie, timeout).GET().build();
+        var response = client.send(request);
         return bodyForParsing(response);
     }
 

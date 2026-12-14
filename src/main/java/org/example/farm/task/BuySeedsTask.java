@@ -3,9 +3,16 @@ package org.example.farm.task;
 import org.example.farm.*;
 import org.example.gameHttp.GameHttpResult;
 import org.example.worker.task.*;
+
+import java.net.URI;
 import java.net.http.HttpRequest;
 
 public record BuySeedsTask(CropDefinition crop, long quantity) implements Task<Long> {
+    private final static String seedItemIdKey = "[seedItemId]";
+    private final static String quantityKey = "[quantity]";
+
+    private final static String successfulResponseBody = "success";
+
     public BuySeedsTask {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Purchase quantity must be positive");
@@ -17,15 +24,20 @@ public record BuySeedsTask(CropDefinition crop, long quantity) implements Task<L
         return context.request(buildRequest(context), true, this::parseResponse);
     }
 
-    private HttpRequest buildRequest(TaskContext context) {
-        // TODO: Set purchase URL/method, encoded seed ID and quantity, and Content-Type.
-        // Build using context.requestBuilder(URI.create("...")); this adds session and timeout.
-        throw TaskFailureException.of(TaskError.Code.NOT_CONFIGURED, "TODO: Configure BuySeedsTask request");
+    HttpRequest buildRequest(TaskContext context) {
+        return context.requestBuilder(
+                URI.create("https://farmrpg.com/worker.php?go=buyitem&id=[seedItemId]&qty=[quantity]"
+                        .replace(seedItemIdKey, Long.toString(crop.seedItemId()))
+                        .replace(quantityKey, Long.toString(quantity))))
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
     }
 
     private Long parseResponse(GameHttpResult response) {
-        // TODO: Confirm purchased quantity equals quantity; recognize insufficient money as GAME_REJECTED.
-        // HTTP 200 alone is not confirmation. Use INVALID_RESPONSE for an unreadable body.
-        throw TaskFailureException.of(TaskError.Code.NOT_CONFIGURED, "TODO: Configure BuySeedsTask response parser");
+        if (successfulResponseBody.equals(response.body())) {
+            return quantity;
+        }
+
+        throw TaskFailureException.of(TaskError.Code.INVALID_RESPONSE, "Unrecognized seed purchase response");
     }
 }

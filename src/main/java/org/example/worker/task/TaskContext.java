@@ -1,6 +1,8 @@
 package org.example.worker.task;
 
 import org.example.gameHttp.*;
+import org.example.gameAuth.GameSession;
+import org.jspecify.annotations.Nullable;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.util.function.Function;
@@ -11,19 +13,40 @@ import java.time.Duration;
 public class TaskContext {
     private final GameHttpClient client;
     private final GameCookie cookie;
+    @Nullable
+    private final Long farmId;
     private final Duration requestDelay;
+    private final Duration timeout;
     private final WaitSupport time;
     private boolean cancelled;
     private boolean hasRequested;
     private long lastRequestEnd;
 
-    public TaskContext(GameHttpClient client, GameCookie cookie, Duration requestDelay) {
-        this(client, cookie, requestDelay, WaitSupport.system());
+    public TaskContext(GameHttpClient client, GameCookie cookie, Long farmId, Duration requestDelay, Duration timeout) {
+        this(client, cookie, farmId, requestDelay, timeout, WaitSupport.system());
     }
 
-    public TaskContext(GameHttpClient client, GameCookie cookie, Duration requestDelay, WaitSupport time) {
+    public TaskContext(GameHttpClient client, GameCookie cookie, Duration requestDelay, Duration timeout) {
+        this(client, cookie, requestDelay, timeout, WaitSupport.system());
+    }
+
+    public TaskContext(GameHttpClient client, GameCookie cookie, Duration requestDelay, Duration timeout, WaitSupport time) {
+        this(client, cookie, null, requestDelay, timeout, time);
+    }
+
+    public TaskContext(GameHttpClient client, GameSession session, Duration requestDelay, Duration timeout) {
+        this(client, session, requestDelay, timeout, WaitSupport.system());
+    }
+
+    public TaskContext(GameHttpClient client, GameSession session, Duration requestDelay, Duration timeout, WaitSupport time) {
+        this(client, session.getCookie(), session.getFarmId(), requestDelay, timeout, time);
+    }
+
+    private TaskContext(GameHttpClient client, GameCookie cookie, @Nullable Long farmId,
+                        Duration requestDelay, Duration timeout, WaitSupport time) {
         this.client = client;
         this.cookie = cookie;
+        this.farmId = farmId;
         this.requestDelay = requestDelay;
 
         if (requestDelay.isNegative()) {
@@ -32,10 +55,20 @@ public class TaskContext {
 
         requestDelay.toNanos();
         this.time = time;
+
+        if (timeout.isZero() || timeout.isNegative()) {
+            throw new IllegalArgumentException("Timeout must be positive");
+        }
+
+        this.timeout = timeout;
     }
 
     public HttpRequest.Builder requestBuilder(URI uri) {
-        return GameRequests.builder(uri, cookie, Duration.ofSeconds(20));
+        return GameRequests.builder(uri, cookie, timeout);
+    }
+
+    public HttpRequest.Builder requestBuilder(URI uri, Duration timeout) {
+        return GameRequests.builder(uri, cookie, timeout);
     }
 
     /** The task supplies the request and response parser; context only handles execution. */
@@ -54,6 +87,19 @@ public class TaskContext {
 
     public GameCookie cookie() {
         return cookie;
+    }
+
+    public long farmId() {
+        if (farmId == null || farmId <= 0) {
+            throw TaskFailureException.of(TaskError.Code.NOT_CONFIGURED,
+                    "Missing farm ID; log in again and create TaskContext from GameSession");
+        }
+
+        return farmId;
+    }
+
+    public Duration timeout() {
+        return timeout;
     }
 
     public <T> T execute(Task<T> task) {

@@ -1,0 +1,209 @@
+<div class="navbar">
+    <div class="navbar-inner">
+        <div class="left"><a href="index.php" class="link no-animation"> <i class="icon icon-back"></i><span>Back</span></a></div>
+        <div class="center sliding">Enchant land&nbsp;<a href='farminfo.php'><i class="f7-icons" style='font-size:15px;font-weight:bold'>info</i></a></div>
+        <div class="right"><a href="x" data-panel="left" class="link open-panel icon-only close-picker"><i class="icon icon-bars"></i></a></div>
+    </div>
+</div>
+<div class="pages">
+    <div data-page="xfarm" data-farm-id="${FARM_ID}" class="page" >
+        <div class="page-content pull-to-refresh-content" data-ptr-distance="55">
+
+            <div class="pull-to-refresh-layer">
+            <div class="preloader"></div>
+            <div class="pull-to-refresh-arrow"></div>
+            </div>
+
+            <!-- ******************** -->
+
+            <div class="content-block">
+
+              
+              <div id="farmstatus" style="display: none"></div>
+              <div id="farm" style="display: none">${FARM_ID}</div>
+
+              <div class="card">
+                  <div class="card-content">
+                    <div class="list-block">
+                      <ul>
+
+                        <li>
+
+                          <div class="item-content">
+                            <div class="item-inner">
+                            <div class="item-title" style="white-space:normal"><i class="fa-solid fa-seedling"></i> Selected Seeds:</div>
+                            <div class="item-after farm-seed-picker">
+                                <select class="seedid inlineinputlg" aria-label="Selected seeds" hidden>
+                                    <option value="0">Nothing Selected</option>
+                                    <option value="12" data-name="Pepper Seeds" data-ym="1" data-amt="4" data-icon="/img/items/8301.png" data-grow-time="1m" data-grow-seconds="60" data-crop-label="Pepper" selected>Pepper (4)</option>                                </select>
+                                <button type="button" class="farm-field farm-seed-open" aria-haspopup="dialog" aria-disabled="true" aria-label="Select seeds. Pepper (4)">
+                                    <span>Pepper (4)</span><i class="fa-solid fa-chevron-down farm-field-chevron" aria-hidden="true"></i>
+                                </button>
+                                </div>
+                            </div>
+                          </div>
+
+                       </li>
+
+                        <li class="farm-dig-controls" hidden>
+                          <div class="item-content">
+                            <div class="item-inner">
+                              <div class="item-title farm-dig-label">
+                                <i class="fa-solid fa-shovel" aria-hidden="true"></i>
+                                <span class="farm-dig-hint"></span>
+                              </div>
+                              <button type="button" class="button btnred farm-dig-submit" disabled>Dig Up (0)</button>
+                            </div>
+                          </div>
+                        </li>
+
+                      </ul>
+                     </div>
+                  </div>
+              </div>
+
+              <!-- ******************** -->
+              <!-- ******************** -->
+              <div id="croparea">  <div class="content-block">
+    <div class="buttons-row">
+      <a href="javascript:;" class="button btnorange harvestallbtn disable-select" data-farm="${FARM_ID}" style='font-size:11px;line-height:13px;' disabled>Harvest All<br/>Crops</a>            <a href="javascript:;" class="button btnblue plantallbtn disable-select" data-yis='0' data-farm="${FARM_ID}" style='font-size:11px;line-height:13px;' disabled>Plant All<br/>Selected</a>
+                    <a href="wiki.php?page=Grape+Juice" class="button btnpurple" style='font-size:11px;line-height:13px;'>No Grape Juice<br/>In Inventory</a>
+              </div>
+  </div>
+
+    <span id="pbzone"><div class="progressbar" id="xpprogress" data-progress="7.48"><span></span></div></span>
+
+  
+      <div id="crops" style=" padding-bottom:20px; background-image:url('/img/items/dirt_dark.png');background-size:cover; border-bottom: 1px solid black">
+            <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src='/img/items/8391.PNG' alt="Carrot" data-pb="c11" data-id="19486121530" data-item-id="20" data-seconds="-300" class='cropitem itemimg i11 harvest harvest11' style="opacity:1;--crop-sway-duration:5200ms;--crop-sway-delay:-0ms"><div class="c-progress-bar pbp11"><span class="c-progress-bar-fill pb11" style="width:100%; background-color:lime"></span></div></div>
+        <div class="col-25"><img src='/img/items/8301.png' alt="Pepper" data-pb="c12" data-id="19486121919" data-item-id="12" data-seconds="-357" class='cropitem itemimg i12 harvest harvest12' style="opacity:1;--crop-sway-duration:5822ms;--crop-sway-delay:-797ms"><div class="c-progress-bar pbp12"><span class="c-progress-bar-fill pb12" style="width:100%; background-color:lime"></span></div></div>
+        <div class="col-25"><span class="p13"><br/><a href="#" class="plantseed button crop-plant-btn disable-select" style="width:60px; margin:0 auto" data-farm="" data-row="1" data-col="3"><i class="fa fa-seedling" aria-hidden="true"></i>Plant</a></span></div>
+        <div class="col-25"><span class="p14"><br/><a href="#" class="plantseed button crop-plant-btn disable-select" style="width:60px; margin:0 auto" data-farm="" data-row="1" data-col="4"><i class="fa fa-seedling" aria-hidden="true"></i>Plant</a></span></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><span class="p21"><br/><a href="#" class="plantseed button crop-plant-btn disable-select" style="width:60px; margin:0 auto" data-farm="" data-row="2" data-col="1"><i class="fa fa-seedling" aria-hidden="true"></i>Plant</a></span></div>
+        <div class="col-25"><span class="p22"><br/><a href="#" class="plantseed button crop-plant-btn disable-select" style="width:60px; margin:0 auto" data-farm="" data-row="2" data-col="2"><i class="fa fa-seedling" aria-hidden="true"></i>Plant</a></span></div>
+        <div class="col-25"><span class="p23"><br/><a href="#" class="plantseed button crop-plant-btn disable-select" style="width:60px; margin:0 auto" data-farm="" data-row="2" data-col="3"><i class="fa fa-seedling" aria-hidden="true"></i>Plant</a></span></div>
+        <div class="col-25"><span class="p24"><br/><a href="#" class="plantseed button crop-plant-btn disable-select" style="width:60px; margin:0 auto" data-farm="" data-row="2" data-col="4"><i class="fa fa-seedling" aria-hidden="true"></i>Plant</a></span></div>
+      </div>
+                </div>
+
+  
+</div>
+                <div class="card">
+    <div class="card-content">
+      <div class="list-block">
+      <ul>
+
+        
+        
+                <li>
+          <a href="store.php?from=farm&id=${FARM_ID}" data-view=".view-main" class="item-link close-panel">
+            <div class="item-content">
+              <div class="item-media"><img src="/img/items/store-snow.png" class="itemimg"></div>
+              <div class="item-inner">
+                <div class="item-title">Buy more Seeds
+                <br/><span style='font-size: 11px'>From the Country Store in Town</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </li>
+        
+      </ul>
+     </div>
+    </div>
+  </div>
+    <div id="enable-harvest-animations" style="display:none" data-enabled="1"></div>
+              <div id="croparea_holding" style="display:none"></div>
+              <!-- ******************** -->
+              <!-- ******************** -->
+
+              
+
+
+              <div class="content-block-title">Expand Farm</div>
+                            <div class="card">
+                <div class="card-content">
+                  <div class="list-block">
+                        <ul>
+                                                    <li>
+                            <a href="#" data-view=".view-main" class="item-link close-panel addfarmrowbtn" data-farm="${FARM_ID}">
+                            <div class="item-content">
+                              <div class="item-media"><img src="/img/items/farmland-snow.png" class="itemimg"></div>
+                              <div class="item-inner">
+                                                                <div class="item-title">Grow more crops                                  <br/><span style="font-size: 11px">Adds another row of crops</span>
+                                                                      <br/><span style="font-size: 11px" title="537 of 1,000 Silver">537.0<span style='color:gray;font-weight:bold;margin-left:2px'></span> of 1.0<span style='color:gray;font-weight:bold;margin-left:2px'>K</span> Silver</span>
+                                    <div class="progressbar" data-progress="53.7" style="height:3px;max-width:120px;margin-top:4px" aria-hidden="true"><span></span></div>
+                                                                  </div>
+                                <div class="item-after" style="flex-direction:column;align-items:flex-end;max-height:none">
+                                  <span style="display:flex;align-items:center">1.0<span style='color:gray;font-weight:bold;margin-left:2px'>K</span> <img src="/img/items/silver_17.png" alt="Silver" style="width:17px;height:17px;margin-left:4px"></span>
+                                                                  </div>
+                                                              </div>
+                            </div>
+                            </a>
+                          </li>
+                                                        <li>
+                                <a href="#" data-view=".view-main" class="item-link close-panel addworkshopbtn" data-farm="${FARM_ID}">
+                                <div class="item-content">
+                                  <div class="item-media"><img src="/img/items/workshop-snow.png" class="itemimg"></div>
+                                  <div class="item-inner">
+                                                                    <div class="item-title">Add a Workshop                                  <br/><span style="font-size: 11px">Allows crafting of new items</span>
+                                                                      <br/><span style="font-size: 11px" title="537 of 1,500 Silver">537.0<span style='color:gray;font-weight:bold;margin-left:2px'></span> of 1.5<span style='color:gray;font-weight:bold;margin-left:2px'>K</span> Silver</span>
+                                    <div class="progressbar" data-progress="35.8" style="height:3px;max-width:120px;margin-top:4px" aria-hidden="true"><span></span></div>
+                                                                  </div>
+                                <div class="item-after" style="flex-direction:column;align-items:flex-end;max-height:none">
+                                  <span style="display:flex;align-items:center">1.5<span style='color:gray;font-weight:bold;margin-left:2px'>K</span> <img src="/img/items/silver_17.png" alt="Silver" style="width:17px;height:17px;margin-left:4px"></span>
+                                                                  </div>
+                                                                  </div>
+                                </div>
+                                </a>
+                              </li>
+                                                              <li>
+                                <a href="supply.php" data-view=".view-main" class="item-link close-panel" data-farm="${FARM_ID}">
+                                <div class="item-content">
+                                  <div class="item-media"><img src="/img/items/supply-snow.png" class="itemimg"></div>
+                                  <div class="item-inner">
+                                    <div class="item-title">Farm Supply<br/><span style="font-size: 11px">Upgrade &amp; Improve your farm</span></div>
+                                    <div class="item-after"></div>
+                                  </div>
+                                </div>
+                                </a>
+                              </li>
+
+                              <li>
+                                <a href="farmsettings.php?id=${FARM_ID}" data-view=".view-main" class="item-link close-panel no-animation" data-farm="${FARM_ID}">
+                                <div class="item-content">
+                                  <div class="item-media"><img src="/img/items/farm2-snow.png" class="itemimg"></div>
+                                  <div class="item-inner">
+                                    <div class="item-title">Farm Settings<br/><span style="font-size: 11px">Change farm name, etc.</span></div>
+                                    <div class="item-after"></div>
+                                  </div>
+                                </div>
+                                </a>
+                              </li>
+
+                        </ul>
+                   </div>
+                </div>
+              </div>
+
+
+              
+              <p>&nbsp;</p>
+              <p>&nbsp;</p>
+              <p>&nbsp;</p>
+
+            </div>
+
+            <!-- ******************** -->
+
+        </div>
+    </div>
+</div>
+<script>
+	if (window.location.hash.indexOf("!/") === -1) {
+		window.location.replace("/index.php#!" + window.location.pathname + window.location.search);
+	}
+</script>

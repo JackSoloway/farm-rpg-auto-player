@@ -43,3 +43,6 @@ build/
 
 ### Database ###
 data/
+
+### Local game checks ###
+/buy-seeds-check.local.properties

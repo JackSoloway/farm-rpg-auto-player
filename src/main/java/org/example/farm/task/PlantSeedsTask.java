@@ -3,9 +3,14 @@ package org.example.farm.task;
 import org.example.farm.*;
 import org.example.gameHttp.GameHttpResult;
 import org.example.worker.task.*;
+
+import java.net.URI;
 import java.net.http.HttpRequest;
+import java.util.regex.Pattern;
 
 public record PlantSeedsTask(CropDefinition crop, int plots) implements Task<PlantingResult> {
+    private static final Pattern PLANTING_RESPONSE = Pattern.compile("([^|<>\\r\\n]+)\\|([0-9]+)");
+
     public PlantSeedsTask {
         if (plots <= 0) {
             throw new IllegalArgumentException("Planting plots must be positive");
@@ -18,14 +23,24 @@ public record PlantSeedsTask(CropDefinition crop, int plots) implements Task<Pla
     }
 
     private HttpRequest buildRequest(TaskContext context) {
-        // TODO: Set planting URL/method and encoded parameters. Confirm one seed per plot.
-        // Build using context.requestBuilder(URI.create("...")); this adds session and timeout.
-        throw TaskFailureException.of(TaskError.Code.NOT_CONFIGURED, "TODO: Configure PlantSeedsTask request");
+        return context.requestBuilder(
+                URI.create("https://farmrpg.com/worker.php?id=" + context.farmId() + "&go=plantall"))
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
     }
 
     private PlantingResult parseResponse(GameHttpResult response) {
-        // TODO: Parse actual planted plots and GUARANTEED readiness seconds; never guess the duration.
-        // HTTP 200 alone is not confirmation. Use INVALID_RESPONSE for an unreadable body.
-        throw TaskFailureException.of(TaskError.Code.NOT_CONFIGURED, "TODO: Configure PlantSeedsTask response parser");
+        var matcher = PLANTING_RESPONSE.matcher(response.body());
+
+        if (!matcher.matches() || matcher.group(1).isBlank()) {
+            throw TaskFailureException.of(TaskError.Code.INVALID_RESPONSE, "Invalid seed planting response");
+        }
+
+        try {
+            long readyAfterSeconds = Long.parseLong(matcher.group(2));
+            return new PlantingResult(plots, readyAfterSeconds);
+        } catch (NumberFormatException | ArithmeticException e) {
+            throw TaskFailureException.of(TaskError.Code.INVALID_RESPONSE, "Invalid crop growth time");
+        }
     }
 }

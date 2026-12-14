@@ -17,8 +17,6 @@ public class GameSessionAccess {
         this.verifier = verifier;
     }
 
-    public record Status(boolean authenticated, String gameUsername) {}
-
     public Status status(String username) {
         var session = verified(username);
         return new Status(session != null, session == null ? null : session.getGameUsername());
@@ -32,6 +30,17 @@ public class GameSessionAccess {
         }
 
         return session.getCookie();
+    }
+
+    public GameSession requireSession(String username) {
+        var session = verified(username);
+
+        if (session == null || session.getPlayerId() == null || session.getFarmId() == null) {
+            throw new ResponseStatusException(HttpStatus.PRECONDITION_REQUIRED,
+                    "Log in to Farm RPG again to load player and farm IDs");
+        }
+
+        return session;
     }
 
     private GameSession verified(String username) {
@@ -50,5 +59,8 @@ public class GameSessionAccess {
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Unable to verify game session");
         }
+    }
+
+    public record Status(boolean authenticated, String gameUsername) {
     }
 }

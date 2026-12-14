@@ -1,23 +1,32 @@
 package org.example.farm;
 
+import jakarta.annotation.Nullable;
 import org.example.farm.task.*;
+import org.example.farm.task.veggieJuiceBooster.UseVeggieJuiceBoosterTask;
+import org.example.farm.task.veggieJuiceBooster.VeggieJuiceBoosterTaskSettings;
 import org.example.worker.Worker;
 import org.example.worker.WorkerResult;
 import org.example.worker.task.*;
+
+import java.time.Duration;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** Repeated full plantings for one crop and goal. Does not start threads or other workers. */
 public final class FarmWorker extends Worker {
     private final CropDefinition crop;
     private final FarmGoal goal;
     private final FarmSettings settings;
+    @Nullable
+    private final VeggieJuiceBoosterTaskSettings vjbSettings;
     private volatile long collected;
     private volatile Stage stage;
 
-    public FarmWorker(CropDefinition crop, FarmGoal goal, TaskContext context, FarmSettings settings) {
+    public FarmWorker(CropDefinition crop, FarmGoal goal, TaskContext context, FarmSettings settings, @Nullable VeggieJuiceBoosterTaskSettings vjbSettings) {
         super(context);
         this.crop = crop;
         this.goal = goal;
         this.settings = settings;
+        this.vjbSettings = vjbSettings;
     }
 
     public long collected() {
@@ -62,7 +71,25 @@ public final class FarmWorker extends Worker {
 
             setStageAndExecuteTask(Stage.SET_SEEDS, new SetSeedsTask(crop));
             var planting = setStageAndExecuteTask(Stage.PLANT, new PlantSeedsTask(crop, farm.freePlots()));
-            setStageAndExecuteTask(Stage.WAIT_FOR_GROWTH, new WaitTask(planting.growthTime()));
+            var growthTime = planting.growthTime();
+            boolean vjbResult = false;
+
+            if (vjbSettings != null) {
+                vjbResult = setStageAndExecuteTask(Stage.USE_VEGGIE_JUICE_BOOSTER, new UseVeggieJuiceBoosterTask(vjbSettings));
+            }
+
+            if (vjbResult) {
+                farm = setStageAndExecuteTask(Stage.CHECK_FARM, new GetFarmStateTask());
+
+                if (farm.maxGrowTime() < growthTime.getSeconds()) {
+                    growthTime = Duration.ofSeconds(farm.maxGrowTime());
+                }
+            }
+
+            setStageAndExecuteTask(Stage.WAIT_FOR_GROWTH,
+                    new WaitTask(
+                            growthTime
+                                    .plusSeconds(ThreadLocalRandom.current().nextLong(5, 11))));
             // Always harvest our planting before checking capacity/goal again. No ripeness polling.
             var harvest = setStageAndExecuteTask(Stage.HARVEST, new HarvestTask(crop));
             collected = harvest.collected() > Long.MAX_VALUE - collected
@@ -84,6 +111,7 @@ public final class FarmWorker extends Worker {
         BUY_SEEDS,
         SET_SEEDS,
         PLANT,
+        USE_VEGGIE_JUICE_BOOSTER,
         WAIT_FOR_GROWTH,
         HARVEST
     }

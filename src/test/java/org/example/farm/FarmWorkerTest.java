@@ -1,5 +1,7 @@
 package org.example.farm;
 
+import org.example.farm.FarmState.SeedBed;
+import org.example.farm.task.veggieJuiceBooster.VeggieJuiceBoosterTaskSettings;
 import org.example.gameHttp.*;
 import org.example.farm.task.*;
 import org.example.worker.Worker;
@@ -7,6 +9,8 @@ import org.example.worker.CompletionReason;
 import org.example.worker.task.*;
 import org.junit.jupiter.api.Test;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -14,12 +18,15 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Offline worker control-flow tests. Unknown game operations are substituted until their TODOs are filled. */
 class FarmWorkerTest {
     private static final CropDefinition CROP = new CropDefinition(10, 20, "crop-selection");
+    private static final FarmState EMPTY_FARM = new FarmState(4, 4, new SeedBed[1][4], 0);
+    private static final SeedBed BED = new SeedBed(99, 2);
+    private static final FarmState FULL_FARM = new FarmState(4, 0, new SeedBed[][]{{BED, BED, BED, BED}}, 2);
     private final FakeTime time = new FakeTime();
     private final FakeGame game = new FakeGame();
     private final TaskContext context = new FakeContext();
 
     private FarmWorker worker(FarmGoal goal) {
-        return new FarmWorker(CROP, goal, context, new FarmSettings(Duration.ofSeconds(7)));
+        return new FarmWorker(CROP, goal, context, new FarmSettings(Duration.ofSeconds(7)), null);
     }
 
     @Test
@@ -52,10 +59,10 @@ class FarmWorkerTest {
         assertEquals(4, worker.collected());
         assertEquals(54, game.stock);
         assertEquals(List.of(
-                "limit", "stock", "seeds", "farm", "buy:1", "set", "plant:2", "harvest",
-                "limit", "stock", "seeds", "farm", "buy:2", "set", "plant:2", "harvest",
+                "limit", "stock", "seeds", "farm", "buy:3", "set", "plant:4", "harvest",
+                "limit", "stock", "seeds", "farm", "buy:4", "set", "plant:4", "harvest",
                 "limit", "stock"), game.calls);
-        assertEquals(Duration.ofSeconds(6).toNanos(), time.now);
+        assertEquals(Duration.ofSeconds(6).toNanos(), time.now - game.harvestDelay);
         assertEquals(2, game.harvests);
     }
 
@@ -63,7 +70,7 @@ class FarmWorkerTest {
     void enoughSeedsSkipsPurchaseButStillSetsSeedsBeforePlanting() {
         game.seeds = 20;
         assertEquals(Worker.State.COMPLETED, worker(new FarmGoal.ReachStock(2)).run().state());
-        assertEquals(List.of("limit", "stock", "seeds", "farm", "set", "plant:2", "harvest", "limit", "stock"), game.calls);
+        assertEquals(List.of("limit", "stock", "seeds", "farm", "set", "plant:4", "harvest", "limit", "stock"), game.calls);
     }
 
     @Test
@@ -73,7 +80,7 @@ class FarmWorkerTest {
         assertEquals(CompletionReason.INVENTORY_FULL, worker.run().reason());
         assertEquals(1, game.harvests);
         assertEquals(0, worker.collected());
-        assertEquals(List.of("limit", "stock", "seeds", "farm", "buy:2", "set", "plant:2", "harvest", "limit", "stock"), game.calls);
+        assertEquals(List.of("limit", "stock", "seeds", "farm", "buy:4", "set", "plant:4", "harvest", "limit", "stock"), game.calls);
         assertFalse(game.planted);
     }
 
@@ -88,9 +95,9 @@ class FarmWorkerTest {
 
     @Test
     void waitsForForeignCropToBeRemovedAndRefreshesSeedStockAfterWaiting() {
-        game.farmStates.add(new FarmState(2, 1, Map.of(99L, 1)));
-        game.farmStates.add(new FarmState(2, 0, Map.of(99L, 2)));
-        game.farmStates.add(new FarmState(2, 2, Map.of()));
+        game.farmStates.add(new FarmState(4, 3, new SeedBed[][]{{BED, null, null, null}}, 2));
+        game.farmStates.add(FULL_FARM);
+        game.farmStates.add(EMPTY_FARM);
 
         game.onFarm = () -> {
             if (game.farmStates.isEmpty()) {
@@ -101,14 +108,14 @@ class FarmWorkerTest {
         var worker = worker(new FarmGoal.GrowAmount(1));
         assertEquals(Worker.State.COMPLETED, worker.run().state());
         assertEquals(List.of("limit", "stock", "seeds", "farm", "farm", "farm",
-                "limit", "stock", "seeds", "farm", "set", "plant:2", "harvest", "limit", "stock"), game.calls);
-        assertEquals(Duration.ofSeconds(17).toNanos(), time.now);
+                "limit", "stock", "seeds", "farm", "set", "plant:4", "harvest", "limit", "stock"), game.calls);
+        assertEquals(Duration.ofSeconds(17).toNanos(), time.now - game.harvestDelay);
         assertEquals(1, game.harvests); // Never harvested the foreign crop.
     }
 
     @Test
     void noPlotsFailsWithoutBuyingOrBusyLooping() {
-        game.farmStates.add(new FarmState(0, 0, Map.of()));
+        game.farmStates.add(new FarmState(0, 0, new SeedBed[0][4], 0));
         assertEquals(TaskError.Code.GAME_REJECTED, worker(new FarmGoal.FillInventory()).run().error().code());
         assertEquals(List.of("limit", "stock", "seeds", "farm"), game.calls);
     }
@@ -124,7 +131,7 @@ class FarmWorkerTest {
 
     @Test
     void cancellationDuringForeignCropWaitStopsPolling() {
-        game.farmStates.add(new FarmState(2, 0, Map.of(99L, 2)));
+        game.farmStates.add(FULL_FARM);
         var worker = worker(new FarmGoal.FillInventory());
         time.onSleep = worker::cancel;
         assertEquals(Worker.State.CANCELLED, worker.run().state());
@@ -147,7 +154,7 @@ class FarmWorkerTest {
         assertEquals(Worker.State.FAILED, result.state());
         assertEquals(CompletionReason.ERROR, result.reason());
         assertEquals(TaskError.Code.ACTION_RESULT_UNKNOWN, result.error().code());
-        assertEquals(List.of("limit", "stock", "seeds", "farm", "buy:2"), game.calls);
+        assertEquals(List.of("limit", "stock", "seeds", "farm", "buy:4"), game.calls);
     }
 
     @Test
@@ -173,12 +180,51 @@ class FarmWorkerTest {
         assertFalse(game.planted);
     }
 
+    @Test
+    void realGameSeedsBuying() {
+
+    }
+
+    @Test
+    void realGameSeedsFarming() {
+        var cropItemId = 19L;
+        var seedItemId = 20L;
+        var plantingId = "Carrot";
+        var cropDefinition = new CropDefinition(cropItemId, seedItemId, plantingId);
+
+        var settings = new Properties();
+        var settingsPath = Path.of("buy-seeds-check.local.properties");
+
+        try (var reader = Files.newBufferedReader(settingsPath)) {
+            settings.load(reader);
+        }
+        catch (IOException e) {
+            System.out.println("Failed to load settings file");
+            return;
+        }
+
+        var timeout = Duration.ofSeconds(20);
+        var client = new RealGameHttpClient(timeout);
+        var env = System.getenv();
+        String rawCookie = env.getOrDefault("GAME_COOKIE", settings.getProperty("GAME_COOKIE"));
+        long farmId = Long.parseLong(settings.getProperty("FARM_ID"));
+        var taskContext = new TaskContext(client, new GameCookie(rawCookie), farmId, Duration.ZERO, timeout);
+        var farmGoal = new FarmGoal.FillInventory();
+        var farmSettings = new FarmSettings(Duration.ofSeconds(20));
+        String juiceId = settings.getProperty("VEGGIE_JUICE_ITEM_ID");
+        org.junit.jupiter.api.Assumptions.assumeTrue(juiceId != null, "Missing VEGGIE_JUICE_ITEM_ID");
+        var vjbSettings = new VeggieJuiceBoosterTaskSettings(1, Long.parseLong(juiceId));
+        var worker = new FarmWorker(cropDefinition, farmGoal, taskContext, farmSettings, vjbSettings);
+        var result = worker.run();
+        assertEquals(Worker.State.COMPLETED, result.state(), () -> "FarmWorker failed: " + result.error());
+    }
+
     /** Only unfinished HTTP operations are substituted; composite tasks and worker run unchanged. */
     private class FakeContext extends TaskContext {
         FakeContext() {
             super(request -> new GameHttpResult(200,
                     "you cannot have more than <strong>" + game.inventoryLimit(null) + "</strong> of any"),
-                    new GameCookie("test=offline"), Duration.ZERO, time);
+                    new GameCookie("test=offline"), Duration.ZERO, Duration.ofSeconds(2), time);
         }
 
         @Override
@@ -217,6 +263,7 @@ class FarmWorkerTest {
         long limit = 100, stock, seeds;
         int harvests;
         long harvestAt;
+        long harvestDelay;
         boolean planted, purchaseTimeout, rejectSelection, creditNothing;
         Runnable onPlant = () -> {};
         Runnable onFarm = () -> {};
@@ -235,7 +282,7 @@ class FarmWorkerTest {
         public FarmState farmState(GameCookie cookie) {
             calls.add("farm");
             assertFalse(planted, "Own growth must not be polled");
-            var result = farmStates.isEmpty() ? new FarmState(2, 2, Map.of()) : farmStates.removeFirst();
+            var result = farmStates.isEmpty() ? EMPTY_FARM : farmStates.removeFirst();
             onFarm.run();
             return result;
         }
@@ -275,7 +322,9 @@ class FarmWorkerTest {
         public HarvestResult harvest(GameCookie cookie, CropDefinition crop) {
             calls.add("harvest");
             assertTrue(planted);
-            assertTrue(time.now >= harvestAt, "Harvest must wait the guaranteed duration");
+            long delay = time.now - harvestAt;
+            assertTrue(delay >= Duration.ofSeconds(5).toNanos() && delay <= Duration.ofSeconds(10).toNanos());
+            harvestDelay += delay;
             long credited = creditNothing ? 0 : Math.min(2, limit - stock);
             stock += credited;
             planted = false;

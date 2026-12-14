@@ -2,6 +2,7 @@ package org.example.gameAuth;
 
 import org.example.gameHttp.GameCookie;
 import org.example.user.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.server.ResponseStatusException;
 
 import org.example.auth.LoginRequest;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.net.CookieManager;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -23,18 +25,26 @@ import java.util.stream.Collectors;
 public class GameAuthService {
     private static final String _usernameKey = "username";
     private static final String _passwordKey = "password";
-    private static final URI _baseUri = URI.create("https://farmrpg.com/");
-    private static final URI _loginUri = URI.create("https://farmrpg.com/worker.php?go=login");
     private static final String _cookiePairFormat = "%s=%s";
     private static final String _cookieSeparator = "; ";
     private static final String _successLoginBody = "success";
 
     private final GameSessionRepository gameSessionRepository;
     private final UserRepository users;
+    private final URI _baseUri;
+    private final URI _loginUri;
 
+    @Autowired
     public GameAuthService(GameSessionRepository gameSessionRepository, UserRepository users) {
+        this(gameSessionRepository, users, URI.create("https://farmrpg.com/"),
+                URI.create("https://farmrpg.com/worker.php?go=login"));
+    }
+
+    GameAuthService(GameSessionRepository gameSessionRepository, UserRepository users, URI baseUri, URI loginUri) {
         this.gameSessionRepository = gameSessionRepository;
         this.users = users;
+        this._baseUri = baseUri;
+        this._loginUri = loginUri;
     }
 
     @Transactional
@@ -42,13 +52,13 @@ public class GameAuthService {
         var cookieManager = new CookieManager();
 
         try (var client = HttpClient.newBuilder().cookieHandler(cookieManager).build()) {
-
             var initialCookieRequest = browserRequest(_baseUri)
                     .headers(BrowserHeaders._page)
                     .GET()
                     .build();
 
-            client.send(initialCookieRequest, HttpResponse.BodyHandlers.ofString());
+            var initialResponse = client.send(initialCookieRequest, HttpResponse.BodyHandlers.ofString());
+            requireSuccessfulPage(initialResponse);
 
             var request = browserRequest(_loginUri)
                     .headers(BrowserHeaders._ajax)
@@ -57,12 +67,15 @@ public class GameAuthService {
 
             var loginResponse = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            if (!loginResponse.body().equals(_successLoginBody)) {
+            if (loginResponse.statusCode() != 200 || !loginResponse.body().equals(_successLoginBody)) {
                 throw new GameAuthFailedException(HttpStatus.UNAUTHORIZED);
             }
 
+            var homeResponse = client.send(initialCookieRequest, HttpResponse.BodyHandlers.ofString());
+            requireSuccessfulPage(homeResponse);
+            var identity = GameIdentityParser.parse(homeResponse.body());
             var gameCookie = new GameCookie(extractCookies(cookieManager));
-            var session = saveOrUpdateSession(loginRequest.username(), gameCookie);
+            var session = saveOrUpdateSession(loginRequest.username(), gameCookie, identity);
             var user = users.findByUsername(appUsername).orElseThrow();
             user.setGameSession(session);
             users.save(user);
@@ -100,10 +113,17 @@ public class GameAuthService {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
-    private GameSession saveOrUpdateSession(String username, GameCookie cookie) {
+    private void requireSuccessfulPage(HttpResponse<String> response) throws IOException {
+        if (response.statusCode() != 200) {
+            throw new IOException("Game page returned HTTP " + response.statusCode());
+        }
+    }
+
+    private GameSession saveOrUpdateSession(String username, GameCookie cookie, GameIdentityParser.Identity identity) {
         var session = gameSessionRepository.findByGameUsername(username)
-                .orElseGet(() -> new GameSession(username, cookie));
+                .orElseGet(() -> new GameSession(username, cookie, identity.playerId(), identity.farmId()));
         session.setCookie(cookie);
+        session.setGameIds(identity.playerId(), identity.farmId());
         return gameSessionRepository.save(session);
     }
 }
