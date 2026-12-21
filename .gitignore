@@ -39,7 +39,16 @@ build/
 .DS_Store
 
 ### Docs ###
-/docs
+/docs/*
+!/docs/plans/
+!/docs/architecture/
+/docs/plans/*
+/docs/architecture/*
+!/docs/plans/*.md
+!/docs/architecture/*.md
+
+### Output ###
+/output/pdf/*
 
 ### Database ###
 data/

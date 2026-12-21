@@ -9,7 +9,7 @@ public class Item {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "item_id", nullable = false, unique = true)
     private long itemId;
 
     @Column(nullable = false, length = 512)

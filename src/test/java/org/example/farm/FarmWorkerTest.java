@@ -7,6 +7,7 @@ import org.example.farm.task.*;
 import org.example.worker.Worker;
 import org.example.worker.CompletionReason;
 import org.example.worker.task.*;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -186,6 +187,7 @@ class FarmWorkerTest {
     }
 
     @Test
+    @Disabled("Использует реальный игровой аккаунт")
     void realGameSeedsFarming() {
         var cropItemId = 19L;
         var seedItemId = 20L;
