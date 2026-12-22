@@ -9,7 +9,7 @@ public abstract class ItemExtension {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "item_ref_id", nullable = false)
     private Item item;
 

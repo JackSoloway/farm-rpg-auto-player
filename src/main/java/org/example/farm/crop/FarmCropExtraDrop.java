@@ -9,7 +9,7 @@ import java.util.Objects;
 @Entity
 @Table(name = "farm_crop_extra_drops", uniqueConstraints = @UniqueConstraint(columnNames = {"seed_id", "item_ref_id"}))
 public class FarmCropExtraDrop extends ItemExtension {
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "seed_id", nullable = false)
     private FarmCropSeed seed;
 

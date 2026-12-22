@@ -11,7 +11,7 @@ import java.util.Objects;
 @Entity
 @Table(name = "farm_seeds", uniqueConstraints = @UniqueConstraint(columnNames = "item_ref_id"))
 public class FarmCropSeed extends ItemExtension {
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "crop_id", nullable = false)
     private FarmCrop crop;
     @Column(name = "planting_id", nullable = false)

@@ -12,10 +12,13 @@ import java.util.Optional;
 public class FarmCropService {
     private final FarmCropRepository crops;
     private final FarmCropSeedRepository seeds;
+    private final FarmCropExtraDropRepository extraDrops;
 
-    public FarmCropService(FarmCropRepository crops, FarmCropSeedRepository seeds) {
+    public FarmCropService(FarmCropRepository crops, FarmCropSeedRepository seeds,
+                           FarmCropExtraDropRepository extraDrops) {
         this.crops = crops;
         this.seeds = seeds;
+        this.extraDrops = extraDrops;
     }
 
     public List<FarmCrop> findAll() {
@@ -27,7 +30,12 @@ public class FarmCropService {
     }
 
     public Optional<CropDefinition> findDefinitionBySeedItemId(long seedItemId) {
-        return seeds.findByItem_ItemId(seedItemId)
-                .map(seed -> new CropDefinition(seed.getCrop().getItemId(), seed.getItemId(), seed.getPlantingId()));
+        return seeds.findDefinitionBySeedItemId(seedItemId);
+    }
+
+    public List<FarmCropSeed> findSeedsByExtraDropItemId(long itemId) {
+        return extraDrops.findAllByItem_ItemId(itemId).stream()
+                .map(FarmCropExtraDrop::getSeed)
+                .toList();
     }
 }
