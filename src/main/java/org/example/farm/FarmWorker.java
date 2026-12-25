@@ -66,6 +66,12 @@ public final class FarmWorker extends Worker {
             long missingSeeds = Math.max(0L, (long) farm.freePlots() - seeds);
 
             if (missingSeeds > 0) {
+                if (!crop.purchasableSeed()) {
+                    throw TaskFailureException.of(TaskError.Code.INSUFFICIENT_SEEDS,
+                            "Seed item " + crop.seedItemId() + " cannot be purchased: need "
+                                    + farm.freePlots() + ", have " + seeds);
+                }
+
                 setStageAndExecuteTask(Stage.BUY_SEEDS, new BuySeedsTask(crop, missingSeeds));
             }
 

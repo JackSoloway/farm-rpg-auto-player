@@ -31,11 +31,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
                         .requestMatchers("/admin/**", "/h2-console/**").hasRole("ADMIN")
                         .requestMatchers("/api/items/refresh", "/api/items/refresh/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/farm/crops", "/farm/crops/reload").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers("/h2-console/**", "/auth/**")
                         .ignoringRequestMatchers(request -> request.getMethod().equals("POST")
-                                && request.getServletPath().equals("/api/items/refresh")
+                                && (request.getServletPath().equals("/api/items/refresh")
+                                    || request.getServletPath().equals("/farm/crops")
+                                    || request.getServletPath().equals("/farm/crops/reload"))
                                 && request.getHeader("Authorization") != null
                                 && request.getHeader("Authorization").startsWith("Bearer "))
                         .ignoringRequestMatchers(PathPatternRequestMatcher.withDefaults()

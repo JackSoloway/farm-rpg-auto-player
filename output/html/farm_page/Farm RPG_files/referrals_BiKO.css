@@ -1,0 +1,66 @@
+.pages .referral-card {
+    margin: 12px 15px;
+}
+
+.pages [data-page="settings_userinfo"] .referral-card {
+    margin: 12px 0;
+}
+
+.referral-card .card-header,
+.referral-card .card-content-inner {
+    overflow-wrap: anywhere;
+}
+
+.referral-card .referral-code {
+    display: inline-block;
+    max-width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.referral-card .referral-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.referral-card .referral-actions .button:not([hidden]) {
+    display: flex;
+    flex: 1 1 9rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    line-height: 1.25;
+    white-space: normal;
+}
+
+.referral-card [hidden] {
+    display: none;
+}
+
+.referral-card [data-invite-feedback]:not(:empty) {
+    margin-top: 8px;
+}
+
+.referral-card .referral-qr-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+}
+
+.referral-card .referral-progress {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.referral-card .referral-progress p:first-child {
+    margin-top: 0;
+}
+
+.referral-card .referral-progress p:last-child {
+    margin-bottom: 0;
+}
+
+.referral-card .referral-qr {
+    margin: 0 auto;
+    text-align: center;
+}

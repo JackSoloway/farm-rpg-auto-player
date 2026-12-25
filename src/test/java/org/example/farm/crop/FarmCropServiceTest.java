@@ -42,7 +42,7 @@ class FarmCropServiceTest {
         transactions.executeWithoutResult(status -> {
             var crop = crops.save(new FarmCrop(items.save(new Item(101, "Carrot"))));
             var carrot = seeds.save(new FarmCropSeed(items.save(new Item(201, "Seeds")), crop, "Carrot"));
-            seeds.save(new FarmCropSeed(items.save(new Item(202, "Super seeds")), crop, "SuperCarrot"));
+            seeds.save(new FarmCropSeed(items.save(new Item(202, "Super seeds")), crop, null, 10, false));
             var corn = crops.save(new FarmCrop(items.save(new Item(102, "Corn"))));
             var cornSeed = seeds.save(new FarmCropSeed(items.save(new Item(203, "Corn seeds")), corn, "Corn"));
             crops.save(new FarmCrop(items.save(new Item(103, "Potato"))));
@@ -51,6 +51,22 @@ class FarmCropServiceTest {
             drops.save(new FarmCropExtraDrop(shared, cornSeed));
             drops.save(new FarmCropExtraDrop(items.save(new Item(302, "Other drop")), carrot));
         });
+    }
+
+    @Test
+    void groupsCatalogWithSharedDropsInTwoQueries() {
+        statistics.clear();
+        var catalog = service.readCatalog();
+        assertEquals(3, catalog.size());
+        var carrot = catalog.getFirst().seeds();
+        assertEquals(2, carrot.size());
+        assertEquals("Shared drop", carrot.getFirst().extraDrops().getFirst().name());
+        assertEquals("Other drop", carrot.getFirst().extraDrops().getLast().name());
+        assertTrue(carrot.getLast().extraDrops().isEmpty());
+        assertEquals(List.of(carrot.getFirst().extraDrops().getFirst()),
+                catalog.get(1).seeds().getFirst().extraDrops());
+        assertTrue(catalog.getLast().seeds().isEmpty());
+        assertEquals(2, statistics.getPrepareStatementCount());
     }
 
     @Test
@@ -78,6 +94,8 @@ class FarmCropServiceTest {
         statistics.clear();
         var seed = seeds.findByItem_ItemId(202).orElseThrow();
         assertEquals("Super seeds", seed.getItemName());
+        assertEquals(10, seed.getCropMultiplier());
+        assertFalse(seed.isPurchasableSeed());
         assertEquals("Carrot", seed.getCrop().getItemName());
         assertEquals(1, statistics.getPrepareStatementCount());
     }
@@ -86,7 +104,7 @@ class FarmCropServiceTest {
     void projectsSelectedPlantingWithoutLoadingEntities() {
         statistics.clear();
         assertEquals(new CropDefinition(101, 201, "Carrot"), service.findDefinitionBySeedItemId(201).orElseThrow());
-        assertEquals(new CropDefinition(101, 202, "SuperCarrot"), service.findDefinitionBySeedItemId(202).orElseThrow());
+        assertEquals(new CropDefinition(101, 202, null, 10, false), service.findDefinitionBySeedItemId(202).orElseThrow());
         assertEquals(2, statistics.getPrepareStatementCount());
         assertEquals(0, statistics.getEntityLoadCount());
     }

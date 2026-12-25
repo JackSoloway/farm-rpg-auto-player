@@ -1,0 +1,4474 @@
+// animatePages:false,
+// Reuse static game scripts across visits, but run their page setup each time.
+var farmScriptVersion = $('#farm-app-script').attr('data-cache-version');
+// Login and Play Now reload index.php with the signed-in player's ID.
+var logged_in_userid = $('#logged_in_userid').text();
+var pollingSignInFlag = $('#farm-app-script').attr('data-signed-in');
+// Older cached pages don't have the server flag yet.
+var signedInForPolling = pollingSignInFlag === undefined ? Number(logged_in_userid) > 0 : pollingSignInFlag === '1';
+if (farmScriptVersion) {
+    $.ajaxPrefilter('script', function (options, original) {
+        if (original.cache !== undefined || !/^js\/[\w.-]+\.js(?:\?\d+)?$/.test(options.url)) return;
+        options.cache = true;
+        options.url += (options.url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(farmScriptVersion);
+    });
+}
+
+const libraryIframeHeightOrigins = [
+    'https://farmrpg-library-widgets.github.io',
+    'https://buddy.farm'
+];
+
+window.addEventListener('message', function (event) {
+    if (event.data?.type !== 'frpg-iframe-height' || !libraryIframeHeightOrigins.includes(event.origin)) return;
+
+    const reportedHeight = event.data.height;
+    if (!event.source || !Number.isFinite(reportedHeight)) return;
+
+    const height = Math.max(100, Math.min(4000, Math.ceil(reportedHeight)));
+    for (const iframe of document.querySelectorAll('[data-page="wiki"] iframe.library-iframe')) {
+        if (iframe.contentWindow !== event.source) continue;
+        if (Math.abs(iframe.offsetHeight - height) > 2) {
+            iframe.style.height = height + 'px';
+        }
+        return;
+    }
+});
+
+var hide_alerts = document.getElementById("hide_alerts");
+var farmAppOptions = {
+	bbfix:true, fastClicks:false, cache:false, swipeBackPage:true, scrollTopOnNavbarClick:true, pushState:true,
+	onAjaxStart: function(xhr) { myApp.showIndicator(); },
+	onAjaxComplete: function(xhr) { myApp.hideIndicator(); }
+};
+if (hide_alerts !== null) farmAppOptions.notificationHold = 7000;
+// iOS already insets the web view. A full-screen measurement during launch
+// otherwise makes Framework7 keep a second 20px status bar until reload.
+if (window.farmPushNative && window.farmPushNative.platform === 'ios') {
+	farmAppOptions.statusbarOverlay = false;
+}
+var myApp = new Framework7(farmAppOptions);
+
+var $$=Dom7;
+// Mouse drags should select text; only touch events should swipe back.
+var touchSwipeBack = myApp.touchEvents.start === 'touchstart';
+var leftView=myApp.addView('.view-left',{dynamicNavbar:true,swipeBackPage:touchSwipeBack});
+var mainView=myApp.addView('.view-main',{dynamicNavbar:true,swipeBackPage:touchSwipeBack});
+window.farmAppReady = true;
+document.body.classList.remove('f7-booting');
+var farmstatusint;
+var fishingint;
+var autofishingint;
+var fishingtmout;
+var mbchecktimer;
+var currentScroll = 0;
+var clipboardJS;
+var tooltipScriptsPromise;
+var gsapScriptPromise;
+
+function initClipboardJS()
+{
+	if (typeof ClipboardJS !== "undefined" && !clipboardJS) {
+		clipboardJS = new ClipboardJS('.copy-to-clipboard');
+	}
+}
+
+initClipboardJS();
+
+function loadTooltipScripts()
+{
+	if (typeof Popper !== "undefined" && typeof tippy !== "undefined") {
+		return $.Deferred().resolve().promise();
+	}
+
+	if (!tooltipScriptsPromise) {
+		tooltipScriptsPromise = $.getScript("js/popper.js").then(function() {
+			return $.getScript("js/tippy.js");
+		});
+		tooltipScriptsPromise.fail(function() {
+			tooltipScriptsPromise = null;
+		});
+	}
+
+	return tooltipScriptsPromise;
+}
+
+function loadGsap()
+{
+	if (typeof TweenMax !== "undefined") {
+		return $.Deferred().resolve().promise();
+	}
+
+	if (!gsapScriptPromise) {
+		gsapScriptPromise = $.getScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/TweenMax.min.js");
+		gsapScriptPromise.fail(function() {
+			gsapScriptPromise = null;
+		});
+	}
+
+	return gsapScriptPromise;
+}
+
+function cancelAreaDrinkHoldIfActive()
+{
+	if (typeof window.cancelAreaDrinkHold === "function") {
+		window.cancelAreaDrinkHold();
+	}
+}
+
+$$(document).on('pageBeforeAnimation pageBeforeRemove pageBack pageBeforeInit', cancelAreaDrinkHoldIfActive);
+
+// Keep the current step across nested pages (Town > Market, Fishing > Small Pond).
+function initStarterHomeHint(card) {
+    if (!card) return;
+
+    const onHome = myApp.onPageBeforeAnimation('index-1', function (page) {
+        $('#homebtn').removeClass('starter-home-hint');
+        $(document).off('ajaxSuccess.starterGuide');
+        window.showStarterHomeHint = undefined;
+        // A cached Home can temporarily lose its step attribute after planting.
+        const next = page.container.querySelector('#starter-guide');
+        if (next) watchStep(next.dataset.starterGuide);
+        else onHome.remove();
+    });
+
+    function showHint(drops) {
+        if (mainView.activePage?.name === 'index-1' || (drops && !Object.keys(drops).length)) return;
+        $('#homebtn').addClass('starter-home-hint');
+        $(document).off('ajaxSuccess.starterGuide');
+        window.showStarterHomeHint = undefined;
+    }
+
+    function watchStep(guide) {
+        // Farm actions use fetch and confirm completion in the crop panel instead.
+        if (['plant', 'harvest', 'farm'].includes(guide)) {
+            window.showStarterHomeHint = showHint;
+            return;
+        }
+        const completed = {
+            help: (action, data) => action === 'collectquest' && data === 'success',
+            market: (action, data) => ['sellitem', 'sellallusercrops', 'sellalluseritems', 'sellalluserfish'].includes(action) && Number(data) > 0,
+            store: (action, data, params) => action === 'buyitem' && params.get('id') === '12' && data === 'success',
+            fish: (action, data) => action === 'fishcaught' && data.includes('id="fishcnt"'),
+            explore: (action, data) => action === 'explore' && data.includes('id="explorepb"') && !data.includes('run out of stamina') && !data.includes('bot has been detected'),
+            workshop: (action, data) => action === 'craftitem' && data === 'success'
+        }[guide];
+        if (!completed) return;
+
+        $(document).on('ajaxSuccess.starterGuide', function (event, xhr, request, data) {
+            if (typeof data !== 'string' || !request?.url?.startsWith('worker.php?go=')) return;
+            const params = new URLSearchParams(request.url.split('?')[1]);
+            if (completed(params.get('go'), data, params)) showHint();
+        });
+    }
+
+    watchStep(card.dataset.starterGuide);
+}
+
+initStarterHomeHint(document.getElementById('starter-guide'));
+
+$$(document).on('pageInit', function (e) {
+	cancelAreaDrinkHoldIfActive();
+
+    var page = e.detail.page;
+
+    // Carry the current Home hint one page into the existing navigation.
+    if (['xfarm', 'town', 'quests', 'fish', 'explore'].includes(page.name)) {
+        const guide = document.querySelector('[data-page="index-1"] [data-starter-guide]');
+        if (guide) page.container.dataset.starterGuide = guide.dataset.starterGuide;
+    }
+
+    // Preloaded pages are initialized when they actually enter the screen.
+    if (page.from !== 'left') {
+        if (page.name == 'tapper') {
+            window.initTapper(page.container);
+        }
+        if (page.name == 'cornrpg') {
+            window.initCornRPG(page.container);
+        }
+        if (page.name == 'abw') {
+            window.initABW(page.container);
+        }
+    }
+
+	if (page.name == 'achievements') {
+		initAchievementFilters(page.container);
+	}
+
+	clearInterval(farmstatusint);
+    clearInterval(mbchecktimer);
+	clearInterval(fishingint);
+	clearInterval(autofishingint);
+
+	var alert_rng = Math.floor(Math.random() * 10);
+	if (alert_rng == 1) {
+		checkForAlerts();
+	}
+
+    if (page.name == 'register') {
+        $.getScript("js/register.js");
+        $.getScript("https://www.google.com/recaptcha/api.js");
+    } else if (page.name == 'login') {
+        $.getScript("js/login.js");
+    } else if (page.name == 'forgot') {
+        $.getScript("js/forgot.js");
+    } else if (page.name == 'wiki') {
+        $.getScript("js/wiki.js");
+    } else if (page.name == 'profile') {
+		loadTooltipScripts();
+        $.getScript("js/profile.js");
+    } else if (page.name == 'index-1') {
+        // Framework7 also initializes Home behind the visible page on Back.
+        if (page.from !== 'left') getStats();
+        $.getScript("js/index.js");
+    } else if (page.name == 'logout') {
+        $.getScript("js/logout.js");
+    } else if (page.name == 'settings') {
+        $.getScript("js/settings.js");
+    } else if (page.name == 'settings_userinfo') {
+		$.getScript("js/settings_userinfo.js");
+	} else if (page.name == 'settings_password') {
+		$.getScript("js/settings_password.js");
+	} else if (page.name == 'settings_bio') {
+		$.getScript("js/settings_bio.js");
+	} else if (page.name == 'settings_journey') {
+		$.getScript("js/settings_journey.js");
+	} else if (page.name == 'settings_options') {
+		$.getScript("js/settings_options.js");
+    } else if (page.name == 'settings_emblems') {
+		$.getScript("js/settings_emblems.js");
+	} else if (page.name == 'settings_patreon') {
+		$.getScript("js/settings_patreon.js");
+	} else if (page.name == 'settings_colors') {
+		$.getScript("js/settings_colors.js");
+	} else if (page.name == 'settings_country') {
+		$.getScript("js/settings_country.js");
+	} else if (page.name == 'message') {
+        $.getScript("js/message.js");
+    } else if (page.name == 'messages') {
+        $.getScript("js/messages.js");
+    } else if (page.name == 'online') {
+        $.getScript("js/online.js");
+    } else if (page.name == 'members') {
+        $.getScript("js/members.js");
+    }else if (page.name == 'sentmessages') {
+        $.getScript("js/sentmessages.js");
+    } else if (page.name == 'sendmessage') {
+        $.getScript("js/sendmessage.js");
+    } else if (page.name == 'setupfarm') {
+        $.getScript("js/setupfarm.js");
+    } else if (page.name == 'farm') {
+		$.getScript("js/farm.php");
+	} else if (page.name == 'store') {
+		$.getScript("js/store.js");
+	} else if (page.name == 'market') {
+		$.getScript("js/market.js");
+	} else if (page.name == 'fishing') {
+		delete fishingint;
+		$.getScript("js/fishing.js");
+	} else if (page.name == 'perks') {
+		$.getScript("js/perks.js");
+	} else if (page.name == 'workshop') {
+		$.getScript("js/workshop.js");
+	} else if (page.name == 'area') {
+		$.getScript("js/area.js");
+	} else if (page.name == 'coop') {
+        $.getScript("js/coop.js").fail(function () {
+            $(page.container).find('.coop-petall-label').text('Unable to load');
+            myApp.alert('The coop controls could not load. Please reopen the coop to try again.', 'Connection problem');
+        });
+	} else if (page.name == 'duckpond') {
+		$.getScript("js/duckpond.js");
+	} else if (page.name == 'beekeeping') {
+		$.getScript("js/beekeeping.js");
+	} else if (page.name == 'bank') {
+		$.getScript("js/bank.js");
+	} else if (page.name == 'bankhistory') {
+		$.getScript("js/apexcharts.min.js").done(function() {
+			$.getScript("js/bankhistory.php");
+		});
+	} else if (page.name == 'advstats') {
+		$.getScript("js/apexcharts.min.js").done(function() {
+			$.getScript("js/advstats.php");
+		});
+	} else if (page.name == 'mailboxlog') {
+		$.getScript("js/mailboxlog.js");
+	} else if (page.name == 'supply') {
+		$.getScript("js/supply.js");
+	} else if (page.name == 'namechicken') {
+		$.getScript("js/namechicken.js");
+	} else if (page.name == 'nameduck') {
+			$.getScript("js/nameduck.js");
+	} else if (page.name == 'namehive') {
+			$.getScript("js/namehive.js");
+	} else if (page.name == 'hab') {
+		$.getScript("js/hab.js");
+	} else if (page.name == 'orchard') {
+		$.getScript("js/orchard.js");
+	} else if (page.name == 'troutfarm') {
+		$.getScript("js/troutfarm.js");
+	} else if (page.name == 'inventory') {
+		$.getScript("js/inventory.js");
+	} else if (page.name == 'pasture') {
+        $.getScript("js/pasture.js").fail(function () {
+            $(page.container).find('.pasture-petall-label').text('Unable to load');
+            myApp.alert('The pasture controls could not load. Please reopen the pasture to try again.', 'Connection problem');
+        });
+	} else if (page.name == 'namecow') {
+		$.getScript("js/namecow.js");
+	} else if (page.name == 'flea') {
+		$.getScript("js/flea.js");
+	} else if (page.name == 'support') {
+		$.getScript("js/support.js");
+	} else if (page.name == 'xfarm') {
+		$.getScript("js/xfarm.php").fail(function () {
+			$(page.container).find('.farm-seed-open').prop('hidden', true);
+			$(page.container).find('.farm-seed-picker .seedid').prop('hidden', false);
+		});
+	} else if (page.name == 'vineyard') {
+		$.getScript("js/vineyard.js");
+	} else if (page.name == 'charter') {
+		$.getScript("js/charter.js");
+	} else if (page.name == 'viewcharter') {
+		$.getScript("js/viewcharter.js");
+	} else if (page.name == 'expedition') {
+		$.getScript("js/expedition.js");
+	} else if (page.name == 'viewexpedition') {
+		$.getScript("js/viewexpedition.js");
+	} else if (page.name == 'cellar') {
+		loadTooltipScripts().done(function() {
+			$.getScript("js/cellar.js");
+		});
+	} else if (page.name == 'farmsettings') {
+		$.getScript("js/farmsettings.js");
+	} else if (page.name == 'resetaccount') {
+		$.getScript("js/resetaccount.js");
+	} else if (page.name == 'steakmarket') {
+		$.getScript("js/steakmarket.js");
+	} else if (page.name == 'sawmill') {
+		$.getScript("js/sawmill.js");
+	} else if (page.name == 'ironworks') {
+		$.getScript("js/ironworks.js");
+	} else if (page.name == 'hayfield') {
+		$.getScript("js/hayfield.js");
+	} else if (page.name == 'quarry') {
+		$.getScript("js/quarry.js");
+	} else if (page.name == 'postoffice') {
+		$.getScript("js/postoffice.js");
+	} else if (page.name == 'mailbox') {
+		$.getScript("js/mailbox.js").done(function () {
+			initMailbox(page.container);
+		});
+	} else if (page.name == 'claim') {
+		$.getScript("js/claim.js");
+	} else if (page.name == 'farmhouse') {
+		$.getScript("js/farmhouse.js");
+	} else if (page.name == 'storehouse') {
+		$.getScript("js/storehouse.js");
+	} else if (page.name == 'quest') {
+        $.getScript("js/quest.js").fail(function () {
+            $(page.container).find('.collectbtn').text('Unable to load');
+            myApp.alert('The request controls could not load. Please reopen the request to try again.', 'Connection problem');
+        });
+	} else if (page.name == 'quests') {
+		$.getScript("js/quests.js");
+	} else if (page.name == 'questscomp') {
+		$.getScript("js/questscomp.js");
+	} else if (page.name == 'questlog') {
+		$.getScript("js/questlog.js");
+	} else if (page.name == 'changename') {
+		$.getScript("js/changename.js");
+	} else if (page.name == 'autocraft') {
+		$.getScript("js/autocraft.js");
+	} else if (page.name == 'changebait') {
+		$.getScript("js/changebait.js");
+	} else if (page.name == 'location') {
+		$.getScript("js/location.js");
+	} else if (page.name == 'item') {
+		$.getScript("js/item.js").done(function () {
+			initItemQuickCraft(page.container);
+			initItemMealControls(page.container);
+		}).fail(function () {
+			var craftButtons = $(page.container).find('.quickcraftbtn');
+			craftButtons.addClass('disabled').prop('disabled', true)
+				.attr('aria-disabled', 'true').text('Unable to load');
+			if (craftButtons.length && mainView.activePage.name === 'item' && mainView.activePage.container === page.container) {
+				myApp.alert('Quick Craft could not load. Please reopen this item to try again.', 'Connection problem');
+			}
+		});
+
+		$.when(
+			$.getScript( "js/transformJS.js" ),
+			$.getScript( "js/jquery.bobble.js?12" ),
+			$.Deferred(function( deferred ){
+				$( deferred.resolve );
+			})
+		).done(function(){
+			$(".bobble").bobble();
+		});
+	} else if (page.name == 'iosiap') {
+		$.getScript("js/iosiap.js");
+	} else if (page.name == 'andiap') {
+		$.getScript("js/andiap.js");
+	} else if (page.name == 'steam-gold') {
+		$.getScript("js/steam_gold.js");
+	} else if (page.name == 'mastery') {
+		$.getScript("js/mastery.js");
+	} else if (page.name == 'pets') {
+		$.getScript("js/pets.js");
+	} else if (page.name == 'pet') {
+		$.getScript("js/pet.js");
+	} else if (page.name == 'petinfo') {
+		$.getScript("js/petinfo.js");
+	} else if (page.name == 'namepet') {
+		$.getScript("js/namepet.js");
+	} else if (page.name == 'feedmill') {
+		$.getScript("js/feedmill.js");
+	} else if (page.name == 'flourmill') {
+		$.getScript("js/flourmill.js");
+	} else if (page.name == 'well') {
+        if (window.wellHandlersReady) {
+            initWellPage();
+        } else {
+            var wellTossButton = $(page.container).find('.tosswellbtn');
+            wellTossButton.addClass('disabled').attr('aria-disabled', 'true').text('Loading...');
+            $.getScript("js/well.js").fail(function () {
+                wellTossButton.text('Unable to load');
+                myApp.alert('The Well controls could not load. Please reopen the Well to try again.', 'Connection problem');
+            });
+        }
+	} else if (page.name == 'explore') {
+		$.getScript("js/explore.js");
+	} else if (page.name == 'tent') {
+		$.getScript("js/tent.js");
+	} else if (page.name == 'spshop') {
+		$.getScript("js/spshop.js");
+	} else if (page.name == 'emblemshop') {
+		$.getScript("js/emblemshop.js");
+	} else if (page.name == 'locksmith') {
+		$.getScript("js/locksmith.js");
+	} else if (page.name == 'pigpen') {
+        $.getScript("js/pigpen.js").fail(function () {
+            $(page.container).find('.pigpen-feedall-label').text('Unable to load');
+            myApp.alert('The pigpen controls could not load. Please reopen the pigpen to try again.', 'Connection problem');
+        });
+	} else if (page.name == 'namepig') {
+		$.getScript("js/namepig.js");
+	} else if (page.name == 'manageperks') {
+		$.getScript("js/manageperks.js");
+	} else if (page.name == 'allpetitems') {
+		$.getScript("js/allpetitems.js");
+	} else if (page.name == 'pen') {
+		$.getScript("js/pen.js");
+	} else if (page.name == 'nameraptor') {
+		$.getScript("js/nameraptor.js");
+	} else if (page.name == 'craftitems') {
+		$.getScript("js/craftitems.js");
+	} else if (page.name == 'xworkshop') {
+		$.getScript("js/xworkshop.js");
+	} else if (page.name == 'comm') {
+		$.getScript("js/comm.js");
+	} else if (page.name == 'eventwheel') {
+        loadGsap().then(function () {
+            if (typeof Winwheel !== 'undefined') return $.Deferred().resolve().promise();
+            return $.getScript('js/winwheel.min.js?2');
+        }).then(function () {
+            return $.getScript('js/eventwheel.js?2');
+        }).done(function () {
+            initEventWheelPage(page.container);
+        }).fail(function () {
+            $(page.container).find('.eventwheel-spin').addClass('disabled').attr('aria-disabled', 'true').text('Unable to load');
+            if (mainView.activePage.name === 'eventwheel' && mainView.activePage.container === page.container) {
+                myApp.alert('The wheel controls could not load. Please reopen the wheel to try again.', 'Connection problem');
+            }
+        });
+	} else if (page.name == 'spin') {
+		loadGsap().then(function() {
+			if (typeof Winwheel !== 'undefined') return $.Deferred().resolve().promise();
+			return $.getScript("js/winwheel.min.js?2");
+		}).then(function() {
+			return $.getScript("js/spin2.js?5");
+		}).done(function() {
+			initSpinPage(page.container);
+		}).fail(function() {
+			$(page.container).find('.spinbtn, .spinmultibtn')
+				.addClass('disabled').attr('aria-disabled', 'true').text('Unable to load');
+			if (mainView.activePage.name === 'spin' && mainView.activePage.container === page.container) {
+				myApp.alert('The wheel controls could not load. Please reopen the wheel to try again.', 'Connection problem');
+			}
+		});
+	} else if (page.name == 'crack') {
+		$.getScript("js/crack.js");
+	} else if (page.name == 'daily') {
+		$.getScript("js/daily.php");
+	} else if (page.name == 'fixchores') {
+		$.getScript("js/fixchores.js");
+	} else if (page.name == 'tower') {
+		$.getScript("js/tower.js");
+	} else if (page.name == 'previousrewards') {
+		$.getScript("js/previousrewards.js");
+	} else if (page.name == 'gallery') {
+		$.getScript("js/gallery.js");
+	} else if (page.name == 'mbshop') {
+		$.getScript("js/mbshop.js");
+	} else if (page.name == 'chatalerts') {
+		$.getScript("js/chatalerts.js");
+	} else if (page.name == 'exchange') {
+		$.getScript("js/exchange.js");
+	} else if (page.name == 'cardshop') {
+		$.getScript("js/cardshop.js").done(function () {
+			initCardshopPlayAgain(page.container);
+		}).fail(function () {
+			$(page.container).find('.playagainbtn')
+				.addClass('disabled').attr('aria-disabled', 'true').text('Unable to load');
+			if (mainView.activePage.name === 'cardshop' && mainView.activePage.container === page.container) {
+				myApp.alert('The card shop controls could not load. Please reopen the card shop to try again.', 'Connection problem');
+			}
+		});
+	} else if (page.name == 'steelworks') {
+		$.getScript("js/steelworks.js");
+	} else if (page.name == 'tickets') {
+		$.getScript("js/tickets.js");
+	} else if (page.name == 'craftworks') {
+		$.getScript("js/craftworks.js");
+	} else if (page.name == 'craftworksshare') {
+		$.getScript("js/craftworksshare.js");
+	} else if (page.name == 'rfc') {
+		$.getScript("js/rfc.js");
+	} else if (page.name == 'rfcranks') {
+		$.getScript("js/rfcranks.js");
+	} else if (page.name == 'soap') {
+		$.getScript("js/soap.js");
+	} else if (page.name == 'eventshop') {
+		$.getScript("js/eventshop.js");
+	} else if (page.name == 'schoolhouse') {
+		$.getScript("js/schoolhouse.js");
+	} else if (page.name == 'quiz') {
+		$.getScript("js/quiz.js");
+	} else if (page.name == 'progress') {
+		$.getScript("js/confetti.js").done(function() {
+			$.getScript("js/progress.js");
+		});
+	} else if (page.name == 'rewards') {
+		$.getScript("js/rewards.js");
+	} else if (page.name == 'kitchen') {
+		updateKitchenOvenSummary(page.container);
+		$.getScript("js/kitchen.js");
+	} else if (page.name == 'oven') {
+		getOvenPageTime(page.container);
+		$.getScript("js/oven.js");
+	} else if (page.name == 'npclevels') {
+		$.getScript("js/npclevels.js");
+	} else if (page.name == 'edituser') {
+		$.getScript("js/edituser.js");
+	} else if (page.name == 'story') {
+		$.getScript("js/story.js");
+	} else if (page.name == 'editstory') {
+		$.getScript("js/editstory.js");
+	} else if (page.name == 'poll') {
+		$.getScript("js/poll.js");
+	} else if (page.name == 'admdb') {
+		$.getScript("js/admdb.js");
+	} else if (page.name == 'about') {
+        page.container.querySelectorAll('.chat-log-message').forEach(linkChatChannels);
+		$.getScript("js/about.js");
+	} else if (page.name == 'delaccount') {
+		$.getScript("js/delaccount.js");
+	} else if (page.name == 'templeitem') {
+		$.getScript("js/templeitem.js");
+	} else if (page.name == 'testui') {
+		$.getScript("js/testui.js");
+	} else if (page.name == 'everything') {
+		$.getScript("js/everything.js");
+	} else if (page.name == 'bmerc') {
+		$.getScript("js/bmerc.js");
+	} else if (page.name == 'town') {
+		$.getScript("js/town.js");
+	} else if (page.name == 'townhall') {
+		$.getScript("js/townhall.js");
+	} else if (page.name == 'mining') {
+		loadTooltipScripts().done(function() {
+			$.getScript("js/mining.js").done(function() {
+				initMiningPage(page.container);
+			});
+		});
+	} else if (page.name == 'mine') {
+		$.getScript("js/mine.js");
+	} else if (page.name == 'ICE-Machine') {
+		$.getScript("js/event_december.js");
+	} else if (page.name == 'sleep') {
+		$.getScript("js/confetti.js").done(function() {
+			$.getScript("js/sleep.js");
+		});
+	} else if (page.name == 'Pinata') {
+		$.getScript("js/event_pinata.js");
+	} else if (page.name == 'Bottle-Rocket-Brawl') {
+		$.getScript("js/event_brb.js");
+	} else if (page.name == 'Snowball-Fight') {
+		$.getScript("js/event_brb.js");
+	} else if (page.name == 'popwlog') {
+		$.getScript("js/popwlog.js");
+	} else if (page.name == 'wikidelete'){
+		$.getScript("js/wikidelete.js");
+	} else if (page.name == 'friends'){
+		if (typeof QRCode !== "undefined") {
+			$.getScript("js/friends.js");
+		} else {
+			$.getScript("js/easy.qrcode.min.js").done(function() {
+				$.getScript("js/friends.js");
+			});
+		}
+	} else if (page.name == 'Event-Calendar'){
+		$.getScript("js/event_calendar.php");
+	} else if (page.name == 'Edit-Event' || page.name == 'Add-Event'){
+		$.getScript("js/edit_event.php");
+	} else if (page.name == 'Borgen-s-Treasure-Hut'){
+		$.getScript("js/confetti.js").done(function() {
+			$.getScript("js/borgenstreasurehut.js");
+		});
+	} else if (page.name == 'grapejuicevat'){
+		$.getScript("js/grapejuicevat.js");
+	} else if (page.name == 'logs'){
+		$.getScript("js/logs.js");
+	}else if (page.name == 'sugarmill') {
+		$.getScript("js/sugarmill.js");
+	} else if (page.name == 'roombasnest') {
+		$.getScript("js/roombasnest.js");
+	} else if (page.name == 'Event-Trot') {
+		$.getScript("js/event_trot.js");
+	} else if (page.name == 'Farm-RPG-Wrapped') {
+		$.getScript("js/event_wrapped.js");
+	} else if (page.name == 'steakprice') {
+		$.getScript("js/apexcharts.min.js").done(function() {
+			$.getScript("js/steakhistory.php");
+		});
+	} else if (page.name == 'kabobprice') {
+		$.getScript("js/apexcharts.min.js").done(function() {
+			$.getScript("js/steakhistoryk.php");
+		});
+	} else if (page.name == 'truffleprice') {
+		$.getScript("js/apexcharts.min.js").done(function() {
+			$.getScript("js/steakhistoryt.php");
+		});
+	}else if (page.name == 'farminfo') {
+        $.getScript("js/farminfo.js");
+	} else if (page.name == 'memory') {
+		$.getScript("js/memory.js").done(function() {
+			$.getScript("js/confetti.js");
+		});
+    }
+
+	scrollToQueryString();
+	// track
+  // ---
+
+	//$("#actions").slideDown("fast");
+
+
+	setTimeout(function() {
+		var aqp = document.querySelector('.aqp');
+		if (aqp){
+        	aqp.classList.add('active');
+		}
+    }, 200);
+});
+
+function scrollToQueryString(){
+	const hash = window.location.hash;
+
+    const queryStringStartIndex = hash.indexOf('?');
+
+    let targetId = null;
+
+    if (queryStringStartIndex !== -1) {
+        const hashQueryString = hash.substring(queryStringStartIndex + 1);
+
+        const hashParams = new URLSearchParams(hashQueryString);
+        const scrollTo = hashParams.get('scrollTo');
+		if ($('#'+scrollTo).length > 0) {
+			$('.page-content').animate({scrollTop:$("#"+scrollTo).offset().top - 50}, 1000);
+		}
+    }
+}
+function getRandomizer(bottom, top) {
+    return Math.floor( Math.random() * ( 1 + top - bottom ) ) + bottom;
+}
+
+function startBgMusic() {
+	//bgm = document.getElementById("bg");
+
+	var bgdiv = document.getElementById("bgm");
+
+	if (bgdiv !== null) {
+		var bgm = new Audio('mp3/bg.mp3');
+
+		if (bgm != null) {
+			bgm.loop=true;
+			bgm.volume=0.05;
+			bgm.play();
+		}
+	}
+}
+
+function playSound(obj) {
+	snd = document.getElementById(obj);
+	if (snd != null) snd.play();
+}
+
+// always need this
+$.getScript("js/index.js");
+
+$$(".mainlink").click(function() {
+	window.location = "index.php";
+});
+
+$$(".hideshsaleannouncement").click(function() {
+  $.ajax({
+	url: "worker.php?go=hideshsaleannouncement",
+	  method: "POST"
+  })
+  .done(function(data) {
+	  window.location = "index.php";
+   });
+});
+
+$$(".hidehomeannouncement").click(function() {
+  $.ajax({
+	url: "worker.php?go=hidehomeannouncement",
+	  method: "POST"
+  })
+  .done(function(data) {
+	  window.location = "index.php";
+   });
+});
+
+$$(".hidedykrefannouncement").click(function() {
+  $.ajax({
+	url: "worker.php?go=hidedykrefannouncement",
+	  method: "POST"
+  })
+  .done(function(data) {
+	  window.location = "index.php";
+   });
+});
+
+$$(".hidepatreonpromo").click(function() {
+    $.post("worker.php?go=hidepatreonpromo").done(function() {
+        window.location = "index.php";
+    });
+});
+
+var is_beta = $('#is_beta').html();
+
+// ios/android crop notif call
+function cropNotification(crop, seconds, sharedAndroidAlarm) {
+    if (window.farmPush && window.farmPush.runtimePolicyActive && window.farmPush.runtimePolicyActive()) { window.farmPush.sync(true); if (seconds > 0) window.farmPush.requestLegacyPermission(); return; }
+	if (seconds > 0) {
+
+		// ios
+		try {
+			window.webkit.messageHandlers.usernameCallback.postMessage("present-notif-crop-"+crop+"|"+seconds);
+		} catch(err) {
+
+		}
+
+		// android
+		try {
+			//console.log('try android notification');
+			if (!sharedAndroidAlarm && window.farmPush && window.farmPush.localCropAlarmsEnabled()) androidjsinterface.callbackAndroid("present-notif-crop-"+crop+"|"+seconds);
+		} catch(err) {
+
+		}
+	}
+}
+
+// ios/android notif cancel
+function cancelCropNotifications() {
+    if (window.farmPush && window.farmPush.runtimePolicyActive && window.farmPush.runtimePolicyActive()) { window.farmPush.sync(true); return; }
+	// ios
+	try {
+		window.webkit.messageHandlers.usernameCallback.postMessage("cancel-notif-crops-ALL");
+	} catch(err) {
+
+	}
+
+	// android
+	try {
+		//console.log('try android cancel notification');
+		androidjsinterface.callbackAndroid("cancel-notif-crops-ALL");
+	} catch(err) {
+
+	}
+}
+
+// ios notif call
+function mealNotification(meal, seconds) {
+    if (window.farmPush && window.farmPush.runtimePolicyActive && window.farmPush.runtimePolicyActive()) { window.farmPush.sync(true); if (seconds > 0) window.farmPush.requestLegacyPermission(); return; }
+	if (seconds > 0) {
+		try {
+			window.webkit.messageHandlers.usernameCallback.postMessage("present-notif-meal-"+meal+"|"+seconds);
+		} catch(err) {
+
+		}
+	}
+}
+
+// ios notif cancel
+function cancelMealNotifications() {
+    if (window.farmPush && window.farmPush.runtimePolicyActive && window.farmPush.runtimePolicyActive()) { window.farmPush.sync(true); return; }
+	try {
+		window.webkit.messageHandlers.usernameCallback.postMessage("cancel-notif-meals-ALL");
+	} catch(err) {
+
+	}
+}
+
+// testing
+$$(".testbtnaln").click(function() {
+	try {
+		androidjsinterface.callbackAndroid("-testLN-");
+  	  } catch(err) {
+	  //console.log('Cannot reach native code');
+	}
+});
+
+// ------------------------------------------ //
+
+// this version is used by ios when it changes theme
+// it will check the user setting for theme sync
+function setDarkMode() {
+	var dark_mode = $('#dark_mode').html();
+	var themelightdarksync = $('#themelightdarksync').html();
+	if (themelightdarksync == 1 && dark_mode == 0) {
+		$.ajax({
+			url: "worker.php?go=setdarkmode",
+	  		method: "POST"
+  		})
+  		.done(function(data) {
+	  		window.location = "index.php";
+   		});
+	}
+}
+
+// this version is used by ios when it changes theme
+// it will check the user setting for theme sync
+function setLightMode() {
+	var dark_mode = $('#dark_mode').html();
+	var themelightdarksync = $('#themelightdarksync').html();
+	if (themelightdarksync == 1 && dark_mode == 1) {
+		$.ajax({
+			url: "worker.php?go=setlightmode",
+			method: "POST"
+		})
+		.done(function(data) {
+			window.location = "index.php";
+		});
+	}
+}
+
+// this is used by the button at the bottom of Home
+$$(".godark").click(function() {
+  	$.ajax({
+		url: "worker.php?go=setdarkmode",
+		method: "POST"
+	})
+	.done(function(data) {
+		window.location = "index.php";
+	});
+});
+
+// this is used by the button at the bottom of Home
+$$(".golight").click(function() {
+  $.ajax({
+	  url: "worker.php?go=setlightmode",
+		method: "POST"
+	})
+	.done(function(data) {
+		window.location = "index.php";
+	});
+});
+
+// ------------------------------------------ //
+
+$$('.panel-right').on('open', function () {
+	doCWFC("chatlastcheck", "");
+	getChat();
+	$("#openchatbtn").removeClass("button-highlight");
+	$("#openchatbtn").hide();
+});
+
+$$('.panel-right').on('close', function () {
+	doCWFC("chatlastcheck", "");
+    $("#openchatbtn").removeClass("button-highlight");
+    $("#openchatbtn").show();
+});
+
+
+function scrollTo(target) {
+	$('.page-content').animate({
+        scrollTop: $("#"+target).offset().top
+    }, 500);
+}
+
+function scrollToDiv(div) {
+	$('.page-content').animate({scrollTop:$("#"+div).offset().top - 100}, 500);
+}
+
+// chat
+$('#chat_message_compact').keypress(function(event) {
+    if (event.keyCode == 13) {
+
+       text = $(this).val();
+       room = $("#chatroom_mobile").val();
+
+       $('#chat_message_compact').val("");
+	   $('#chat_message_compact').focus();
+
+	   $.ajax({
+	    	url: "worker.php?go=addchat&text="+encodeURIComponent(text)+"&room="+encodeURIComponent(room),
+			method: "POST"
+	    })
+		.done(function(data) {
+			$("#openchatbtn").removeClass("button-highlight");
+			getChatD();
+	  	});
+
+    }
+});
+
+$('#chat_txt_desktop').keypress(function(event) {
+    if (event.keyCode == 13) {
+
+       text = $(this).val();
+       room = $("#chatroom_desktop").val();
+
+       //console.log(room)
+
+       $('#chat_txt_desktop').val("");
+	   $('#chat_txt_desktop').focus();
+
+	   $.ajax({
+	    	url: "worker.php?go=addchat&text="+encodeURIComponent(text)+"&room="+encodeURIComponent(room),
+			method: "POST"
+	    })
+		.done(function(data) {
+			getChatD();
+	  	});
+
+    }
+});
+
+$('.cclink').click(function() {
+  var room = $( this ).data('channel');
+
+  if (room == "custom") {
+		// ask them
+		myApp.prompt('Enter a channel name', 'Custom Chat',
+	      function (value) {
+
+		      var room = value.trim();
+		      //console.log(room);
+		      if (room) {
+		        $("#chatroom_desktop").val(room);
+				    $("#chatroom_mobile").val(room);
+            $(".chatroom").val(room);
+				    getChatD();
+
+            $('.cclink').removeClass('cclinkselected');
+            $('.cccustom').addClass('cclinkselected');
+
+			    } else {
+				    $("#chatroom_desktop").val("global");
+				    $("#chatroom_mobile").val("global");
+            $(".chatroom").val("global");
+				    getChatD();
+
+            $('.cclink').removeClass('cclinkselected');
+            $('.ccglobal').addClass('cclinkselected');
+			    }
+	      },
+	      function (value) {
+	        // cancel
+	        $("#chatroom_desktop").val("global");
+			    $("#chatroom_mobile").val("global");
+          $(".chatroom").val("global");
+			    getChatD();
+
+          $('.cclink').removeClass('cclinkselected');
+          $('.ccglobal').addClass('cclinkselected');
+	      }
+		);
+    return; // The prompt callbacks refresh the selected room.
+	} else {
+
+    // synch
+    $("#chatroom_desktop").val(room);
+    $("#chatroom_mobile").val(room);
+    $(".chatroom").val(room);
+
+    $('.cclink').removeClass('cclinkselected');
+    $(this).addClass('cclinkselected');
+
+  }
+
+  getChatD();
+});
+
+// old select
+$('.chatroom').change(function(e) {
+	var room = $( this ).val();
+
+	if (room == "custom") {
+		// ask them
+		myApp.prompt('Enter a channel name', 'Custom Chat',
+	      function (value) {
+
+		      var room = value.trim();
+		      //console.log(room);
+		      if (room) {
+		        $('.chatroom').append('<option val="'+value+'" style="color: white; background-color: black">'+value+'</option>');
+		        $("#chatroom_desktop").val(value);
+				$("#chatroom_mobile").val(value);
+				getChatD();
+			  } else {
+				$("#chatroom_desktop").val("global");
+				$("#chatroom_mobile").val("global");
+				getChatD();
+			  }
+	      },
+	      function (value) {
+	        // cancel
+	        $("#chatroom_desktop").val("global");
+			    $("#chatroom_mobile").val("global");
+			    getChatD();
+	      }
+		);
+		return;
+	}
+
+	// synch
+	$("#chatroom_desktop").val(room);
+	$("#chatroom_mobile").val(room);
+
+	getChatD();
+});
+
+function claimChat(id) {
+	$.ajax({
+		url: "worker.php?go=claimchat&id="+id,
+		method: "POST"
+	})
+	.done(function(data) {
+		getChat();
+	});
+}
+
+function setChatRoom(room) {
+
+
+  if (room == "staff") {
+    $('.cclink').removeClass('cclinkselected');
+    $('.ccstaff').addClass('cclinkselected');
+  }
+
+	// change them
+	$("#chatroom_desktop").val(room);
+	$("#chatroom_mobile").val(room);
+	getChatD();
+
+	//console.log("room is now "+room);
+}
+
+var chatRefreshTimer = null;
+function getChatD() {
+	// Read the latest room when the first scheduled refresh runs.
+	if (chatRefreshTimer === null) {
+		chatRefreshTimer = setTimeout(getChat, 25);
+	}
+}
+
+// Home already renders the counts. Recheck at the next harvest or after
+// five minutes to pick up changes made on another device.
+(function initHomeFarmStatus() {
+    const states = new WeakMap();
+    const fallback = 300000;
+    const retry = 70000;
+    let timer;
+
+    function nextDelay(seconds) {
+        if (seconds == null || !Number.isFinite(Number(seconds))) return retry;
+        return seconds > 0 ? Math.min(seconds * 1000, fallback) : fallback;
+    }
+
+    function check(returnedFarmId) {
+        clearTimeout(timer);
+        const page = mainView.activePage;
+        if (document.hidden || !page || page.name !== 'index-1') return;
+
+        const now = Date.now();
+        let next = Infinity;
+        page.container.querySelectorAll('.ready[data-id]').forEach(function (row) {
+            let state = states.get(row);
+            if (!state) {
+                state = {due: now + nextDelay(row.dataset.nextReady)};
+                states.set(row, state);
+            }
+            if (returnedFarmId === row.dataset.id) state.due = now;
+            if (state.loading) return;
+            if (state.due > now) {
+                next = Math.min(next, state.due);
+                return;
+            }
+
+            state.loading = true;
+            state.due = Infinity;
+            $.ajax({
+                url: 'worker.php',
+                data: {go: 'readycount', id: row.dataset.id, cachebuster: now},
+                dataType: 'html',
+                timeout: 15000
+            }).done(function (html, status, xhr) {
+                // Ignore an older check if the player has since returned from My Farm.
+                if (state.due !== Infinity) return;
+                if (mainView.activePage?.container !== page.container || document.hidden) {
+                    state.due = 0;
+                    return;
+                }
+                const seconds = xhr.getResponseHeader('X-Farm-Next-Ready');
+                if (seconds == null) return;
+                row.innerHTML = html;
+                state.due = Date.now() + nextDelay(seconds);
+            }).always(function () {
+                state.loading = false;
+                if (state.due === Infinity) state.due = Date.now() + retry;
+                check();
+            });
+        });
+        if (next !== Infinity) timer = setTimeout(check, next - now);
+    }
+
+    $$(mainView.container).on('pageBeforeAnimation', function () { clearTimeout(timer); });
+    $$(mainView.container).on('pageInit pageAfterAnimation', function () { check(); });
+    myApp.onPageAfterBack('xfarm', function (page) { check(page.container.dataset.farmId); });
+    document.addEventListener('visibilitychange', function () { check(); });
+    check();
+})();
+
+function isChatVisible() {
+	return $("#chatzoneDesktop").is(":visible") || $("#mobilechatpanel").hasClass("active");
+}
+
+function linkChatChannels(message) {
+    const text = message.textContent;
+    if (!text.includes('#') || !document.getElementById('openchatbtn')) return;
+
+    const pattern = /(^|[\s("'“‘])#(help|global|trade|giveaways|spoilers|trivia)(?=$|[\s.,!?;:)"'”’])/gi;
+    const matches = [];
+    let match;
+    while ((match = pattern.exec(text))) {
+        const room = match[2].toLowerCase();
+        if (document.querySelector('#mobilechatpanel .cclink[data-channel="' + room + '"]')) {
+            matches.push({room, start: match.index + match[1].length, end: pattern.lastIndex});
+        }
+    }
+    if (!matches.length) return;
+
+    // Chat effects wrap individual letters. Work backwards so earlier offsets stay valid.
+    const walker = document.createTreeWalker(message, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let offset = 0;
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        nodes.push({node, start: offset, end: offset + node.length});
+        offset += node.length;
+    }
+    matches.reverse().forEach(({room, start, end}) => {
+        const parts = nodes.filter(part => part.start < end && part.end > start);
+        if (parts.some(part => part.node.parentElement.closest('a'))) return;
+        const first = parts[0], last = parts[parts.length - 1];
+        const range = document.createRange();
+        range.setStart(first.node, start - first.start);
+        range.setEnd(last.node, end - last.start);
+        const link = document.createElement('a');
+        link.href = '#';
+        link.textContent = text.slice(start, end);
+        link.style.textDecoration = 'underline';
+        link.onclick = function (event) {
+            event.preventDefault();
+            $('.chatroom').val(room);
+            if (isChatVisible()) getChat();
+            else myApp.openPanel('right');
+        };
+        range.deleteContents();
+        range.insertNode(link);
+    });
+}
+
+var chatRequestVersion = 0;
+function getChat() {
+	clearTimeout(chatRefreshTimer);
+	chatRefreshTimer = null;
+	if (!isChatVisible()) {
+		return;
+	}
+
+	var randomnumber=Math.floor(Math.random()*500000);
+
+	room = $(".chatroom").val();
+  $('.cclink').removeClass('cclinkselected');
+  $('.cclink').filter(function () { return $(this).data('channel') === room; }).addClass('cclinkselected');
+
+    var requestedRoom = room, requestVersion = ++chatRequestVersion;
+    var desktop = $("#chatzoneDesktop").is(":visible");
+    var zone = desktop ? '#chatzoneDesktop' : '#chatzoneMobile';
+    var tracking = window.farmMentions ? window.farmMentions.pollData(requestedRoom) : {};
+    $.ajax({url:'worker.php?cachebuster='+randomnumber+'&go=getchat&room='+encodeURIComponent(requestedRoom), method:'POST',data:tracking,dataType:'html'})
+        .done(function(response) {
+            if (requestVersion !== chatRequestVersion || $('.chatroom').val() !== requestedRoom) return;
+            $(zone).html(response);
+            if (/#(?:help|global|trade|giveaways|spoilers|trivia|<\/span>)/i.test(response)) {
+                $(zone)[0].querySelectorAll('[data-chat-id] > span:last-child').forEach(linkChatChannels);
+            }
+            if (desktop) linkCQD(); else linkCQM();
+            if (window.farmMentions) window.farmMentions.loaded($(zone)[0], requestedRoom, true);
+        }).fail(function() {
+            if (window.farmMentions) window.farmMentions.loaded($(zone)[0], requestedRoom, false);
+        });
+}
+
+function linkCQD() {
+	$('.cq').click(function() {
+		var un = $(this).data('username');
+		$("#chat_txt_desktop").val("@"+un+": ");
+		$("#chat_txt_desktop").focus();
+		//console.log(un);
+	});
+}
+
+function linkCQM() {
+	$('.cq').click(function() {
+		var un = $(this).data('username');
+		$("#chat_message_compact").val("@"+un+": ");
+		$("#chat_message_compact").focus();
+		//console.log(un);
+	});
+}
+
+function checkChat() {
+	if (isChatVisible() || $("#openchatbtn").hasClass("button-highlight")) {
+		return;
+	}
+
+	room = $(".chatroom").val();
+
+	$.ajax({
+    	url: "worker.php?go=newchatscount&room="+encodeURIComponent(room),
+		method: "POST"
+    })
+	.done(function(data) {
+    	if (data != "0") {
+	    	$("#openchatbtn").addClass("button-highlight");
+    	}
+  	});
+
+	  /*gtag('event', 'check_chat', {
+		  "page_title": room,
+	  });*/
+}
+
+
+function delChat(id) {
+	$.ajax({
+    	url: "worker.php?go=delchat&id="+id,
+		method: "POST"
+    })
+	.done(function(data) {
+    	getChatD();
+  	});
+}
+
+function undelChat(id) {
+	$.ajax({
+    	url: "worker.php?go=undelchat&id="+id,
+		method: "POST"
+    })
+	.done(function(data) {
+    	getChatD();
+  	});
+}
+
+function flagChat(id) {
+
+  method = "flagchat";
+  if (id > 0) {
+
+		var buttons = [
+			{
+				text: 'Alert staff about this chat message?',
+				label: true
+			},
+			{
+				text: 'Yes',
+				onClick: function () {
+
+					$.ajax({
+						url: "worker.php?go="+method+"&id="+id,
+						  method: "POST"
+					})
+					.done(function(data) {
+
+						//console.log('success', data);
+
+						switch(data) {
+
+							case "success":
+
+									myApp.alert("Staff has been alerted!", 'Success!');
+
+								break;
+						}
+
+					  });
+
+				}
+			},
+			{
+				text: 'Cancel',
+				color: 'red',
+				onClick: function () {
+
+				}
+			},
+		];
+		myApp.actions(buttons);
+	}
+
+}
+
+var statsLoading = (typeof statsLoading !== "undefined") ? statsLoading : false;
+var lastStatsMainHtml = (typeof lastStatsMainHtml !== "undefined") ? lastStatsMainHtml : "";
+var lastStatsTrackerHtml = (typeof lastStatsTrackerHtml !== "undefined") ? lastStatsTrackerHtml : "";
+var lastStatsRequestAt = -Infinity;
+var statsRefreshTimer = null;
+var pendingStatsRefresh = null; // null = none, false = routine, true = forced
+
+function getStats(force = false) {
+  if (!signedInForPolling) return;
+  pendingStatsRefresh = force || pendingStatsRefresh === true;
+  flushStatsRefresh();
+}
+
+function flushStatsRefresh() {
+  if (statsLoading || pendingStatsRefresh === null) return;
+
+  const force = pendingStatsRefresh;
+  const now = performance.now();
+  const wait = 2000 - (now - lastStatsRequestAt);
+  if (!force && wait > 0) {
+    if (statsRefreshTimer === null) {
+      statsRefreshTimer = setTimeout(function () {
+        statsRefreshTimer = null;
+        flushStatsRefresh();
+      }, wait);
+    }
+    return;
+  }
+
+  clearTimeout(statsRefreshTimer);
+  statsRefreshTimer = null;
+  pendingStatsRefresh = null;
+  const initialRequest = lastStatsRequestAt === -Infinity;
+  lastStatsRequestAt = now;
+  statsLoading = true;
+
+  $.ajax({
+    url: 'worker.php',
+    dataType: 'json',
+    data: { go: 'getstats', cachebuster: Date.now() },
+    timeout: 20000
+  }).done(function (data) {
+    if (!data || typeof data.html_main !== 'string' || !data.html_main.trim()) return;
+    try {
+      if (data.html_main !== lastStatsMainHtml || force) {
+          $('#statszone_main').html(data.html_main);
+          lastStatsMainHtml = data.html_main;
+      }
+
+      if (data.html_tracker && (data.html_tracker !== lastStatsTrackerHtml || force)) {
+          $('#statszone_tracker').html(data.html_tracker);
+          calibrateTracker(); // Adjust the position if it was minimized
+
+          lastStatsTrackerHtml = data.html_tracker;
+      }
+    } catch (e) {
+      if (window.console && console.error) {
+        console.error('getStats update failed', e);
+      }
+    }
+  }).always(function () {
+    statsLoading = false;
+    // Retry a blank first load once through the normal queue and cooldown.
+    if (initialRequest && !lastStatsMainHtml && pendingStatsRefresh === null) {
+      pendingStatsRefresh = false;
+    }
+    flushStatsRefresh();
+  });
+}
+
+function minTracker() {
+    const $panel = $('.aqp');
+    if($panel.length > 0) {
+        const panelHeight = $panel.outerHeight();
+        const isMinimized = $panel.data('minimized') === true;
+
+        if (!isMinimized) {
+            // MINIMIZE (Slide Down)
+            $panel.stop(true, true).animate({
+                bottom: "-" + panelHeight + "px",
+                opacity: 0
+            }, 400, "swing", function() {
+                $panel.data('minimized', true);
+                document.cookie = "tracking_panel_minimized=true; path=/; max-age=2592000";
+            });
+        }
+    }
+}
+
+function maxTracker() {
+    const $panel = $('.aqp');
+    if($panel.length > 0) {
+
+		const panelHeight = $panel.outerHeight();
+		const isMinimized = $panel.data('minimized') === true;
+
+		if (isMinimized) {
+			// MAXIMIZE (Slide Up)
+			$panel.stop(true, true).animate({
+				bottom: "0px",
+				opacity: 1
+			}, 400, "swing", function() {
+				$panel.data('minimized', false);
+				document.cookie = "tracking_panel_minimized=false; path=/; max-age=2592000";
+
+				getStats(true);
+			});
+		}
+	}else{
+		document.cookie = "tracking_panel_minimized=false; path=/; max-age=2592000";
+		getStats(true);
+	}
+}
+
+$(document).on('click', '.deactivequestbtn', function (e) {
+    e.preventDefault();
+
+    var id = $(this).data('id');
+    if (!id || id <= 0) {
+        return;
+    }
+
+    $.ajax({
+        url: "worker.php?go=deactivequest&id=" + id,
+        method: "POST"
+    }).done(function (data) {
+        if (data == "success") {
+            document.cookie = "tracking_panel_minimized=; path=/; max-age=0";
+            getStats(true);
+        }
+    });
+});
+
+function calibrateTracker() {
+    const $panel = $('.aqp');
+    if ($panel.length > 0) {
+        // Is it supposed to be minimized right now?
+        const isMinimized = $panel.data('minimized') === true || $panel.data('minimized') === "true";
+
+        if (isMinimized) {
+            // Measure the exact height of the content
+            const panelHeight = $panel.outerHeight();
+
+            // Quietly adjust the bottom position from -1000px to the exact negative height
+            $panel.css({
+                'bottom': '-' + panelHeight + 'px',
+                'opacity': 0
+            });
+        }
+    }
+}
+
+function doCWFC(content, options) {
+
+	var randomnumber=Math.floor(Math.random()*500000);
+
+	$.ajax({
+    	url: "worker.php?go="+content+""+options,
+		method: "POST"
+    })
+	.done(function(data) {
+    	// console.log('success', data)
+    	//return data;
+  	});
+
+	//return "";
+}
+
+var alertsLoading = (typeof alertsLoading !== "undefined") ? alertsLoading : false;
+
+function checkForAlerts() {
+	if (!signedInForPolling || alertsLoading) return;
+	alertsLoading = true;
+
+	$.ajax({
+    	url: "worker.php?go=alerts",
+		method: "POST",
+        data: window.farmPush && window.farmPush.alertContext ? window.farmPush.alertContext() : {}
+    })
+	.done(function(data) {
+    	if (data != "none") {
+	    	alertUser(data);
+    	}
+  	})
+	.always(function () {
+		alertsLoading = false;
+	});
+}
+
+function alertUser(text, options) {
+    options = options || {};
+    var title = options.title === undefined ? 'Notification' : String(options.title);
+    title = title.replace(/[&<>"']/g, function (character) {
+        return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character];
+    });
+    var notification = {
+        title: '<span class="notification-heading"><img src="/img/emblem01.png" alt="">' + title + '</span>',
+        message: text,
+        onClose: typeof options.onClose === 'function' ? options.onClose : function () {}
+    };
+    if (typeof options.hold === 'number' && isFinite(options.hold) && options.hold >= 0) notification.hold = options.hold;
+    if (typeof options.closeOnClick === 'boolean') notification.closeOnClick = options.closeOnClick;
+    if (typeof options.onClick === 'function') notification.onClick = options.onClick;
+    if (typeof options.additionalClass === 'string' && options.additionalClass) notification.additionalClass = options.additionalClass;
+    var handle = myApp.addNotification(notification);
+    var dismiss = handle && typeof handle.querySelector === 'function' ? handle.querySelector('.close-notification') : null;
+    if (dismiss) dismiss.setAttribute('aria-label', 'Dismiss notification');
+    return handle;
+}
+
+function refreshThisAndPreviousPage(){
+	mainView.router.refreshPreviousPage();
+	mainView.router.refreshPage();
+}
+
+var myPhotoBrowserPopupDark = myApp.photoBrowser({
+    photos : [
+        'https://game.destinyrpg.com/img/screen1.jpg',
+        'https://game.destinyrpg.com/img/screen2.jpg',
+        'https://game.destinyrpg.com/img/screen3.jpg',
+        'https://game.destinyrpg.com/img/screen4.jpg',
+        'https://game.destinyrpg.com/img/screen5.jpg'
+    ],
+    theme: 'light',
+    type: 'standalone'
+});
+$$('.pb-popup-dark-desktop').on('click', function () {
+    myPhotoBrowserPopupDark.open();
+});
+
+var myPhotoBrowserPopupDark2 = myApp.photoBrowser({
+    photos : [
+        '/img/screenshots/460x996bb.webp',
+        '/img/screenshots/460x996bb2.webp',
+        '/img/screenshots/460x996bb3.webp',
+        '/img/screenshots/460x996bb4.webp',
+        '/img/screenshots/460x996bb5.webp',
+        '/img/screenshots/460x996bb6.webp',
+        '/img/screenshots/460x996bb7.webp',
+        '/img/screenshots/460x996bb8.webp',
+        '/img/screenshots/460x996bb9.webp'
+    ],
+    theme: 'dark',
+    type: 'standalone'
+});
+$$('.pb-popup-mobile').on('click', function () {
+    myPhotoBrowserPopupDark2.open();
+});
+
+function sendUsernameToNative(name) {
+  //This function will send the name to native.
+  try {
+    window.webkit.messageHandlers.usernameCallback.postMessage(name);
+  } catch(err) {
+    //console.log('Cannot reach native code');
+  }
+}
+
+function sendUserIDToNative(user_id) {
+  try {
+	window.webkit.messageHandlers.usernameCallback.postMessage("userid-"+user_id);
+  } catch(err) {
+	//console.log('Cannot reach native code');
+  }
+}
+
+function sendDMToNative(value) {
+  //This function will send the name to native.
+  try {
+	window.webkit.messageHandlers.usernameCallback.postMessage("dark-mode-"+value);
+  } catch(err) {
+	//console.log('Cannot reach native code');
+  }
+}
+var dark_mode = $('#dark_mode').html();
+sendDMToNative(dark_mode);
+
+var logged_in_username = $('#logged_in_username').html();
+sendUsernameToNative(logged_in_username);
+
+sendUserIDToNative(logged_in_userid);
+
+function sendMusicToNative(option) {
+  //This function will send the name to native.
+  try {
+    window.webkit.messageHandlers.usernameCallback.postMessage("start-background-music-"+option);
+  } catch(err) {
+    //console.log("Cannot reach native code / start-background-music-"+option);
+  }
+
+  // android
+  if (is_beta == 1) {
+	  try {
+		  //console.log('try android music');
+		  androidjsinterface.callbackAndroid("start-background-music-"+option);
+	  } catch(err) {
+
+	  }
+  }
+}
+
+var music_option = $('#music').html();
+if (music_option > 0) {
+  sendMusicToNative(music_option);
+} else {
+  sendMusicToNative("off");
+}
+
+function toggleAQPpos() {
+  if ($('.aqp').css("top") == "27.5px") {
+    $('.aqp').css("top","90px");
+  } else {
+    $('.aqp').css("top","27.5px");
+  }
+}
+
+var chat_option = $('#chat').html();
+if (chat_option > 0) {
+  setInterval(checkChat, 80000);
+  setInterval(getChat, 40000);
+  getChat();
+}
+
+if (signedInForPolling) {
+    setInterval(checkForAlerts, 120000);
+    setInterval(getStats, 700000);
+    getStats();
+}
+
+function checkSnowToggle() {
+	if (isSnowing) {
+		$('.fasnowon').show();
+		$('.fasnowoff').hide();
+	} else {
+		$('.fasnowon').hide();
+		$('.fasnowoff').show();
+	}
+	$('.togglesnowbtn').attr('aria-pressed', isSnowing ? 'true' : 'false');
+}
+
+var isSnowing = false;
+var isSkiing = false;
+try {
+  isSnowing = localStorage.getItem("snowingthm6") === "yes";
+} catch (e) {
+  // Snow still works for this session when browser storage is unavailable.
+}
+function updateHomeSnow() {
+  $('.view-main').snowfall(isSnowing && !isSkiing ?
+    {round: true, minSize: 1, maxSize: 3, shadow: true, maxSpeed: 1} : 'clear');
+}
+if (isSnowing) updateHomeSnow();
+checkSnowToggle();
+
+document.addEventListener('buddySkiPlaying', function (event) {
+  if (isSkiing === event.detail) return;
+  isSkiing = event.detail;
+  if (isSnowing) updateHomeSnow();
+});
+
+$(document).off('click.homeSnow', '.togglesnowbtn').on('click.homeSnow', '.togglesnowbtn', function (e) {
+  e.preventDefault();
+  isSnowing = !isSnowing;
+  updateHomeSnow();
+  try {
+    localStorage.setItem("snowingthm6", isSnowing ? "yes" : "no");
+  } catch (e) {
+    // Keep the visual state and icons working without persistence.
+  }
+  checkSnowToggle();
+});
+
+if (navigator.userAgent && typeof screen != 'undefined' && screen.width) {
+    var isAndroid12 = navigator.userAgent.includes('Android 12'),
+    isOneOfSamsungDevices = navigator.userAgent.includes('SM-');
+
+
+		if (isAndroid12 && isOneOfSamsungDevices) {
+      var content = 'user-scalable=no, width=' + screen.width;
+      if (document.querySelector){
+        var viewport = document.querySelector('meta[name=viewport]');
+        viewport.setAttribute('content', content);
+      }else{
+        addMeta('viewport', content);
+      }
+    }
+}
+
+$(document).on('click', '#username-prompt button', function () {
+    document.cookie = 'username_later_' + this.dataset.player + '=1; Max-Age=604800; Path=/; SameSite=Lax';
+    $(this).closest('#username-prompt').remove();
+});
+
+$$(".playnowbtn").click(function(event) {
+    event.preventDefault();
+    var buttons = $('.playnowbtn');
+    if (buttons.is('[aria-disabled="true"]')) return;
+    buttons.attr('aria-disabled', 'true');
+    $.ajax({
+    url: "worker.php?go=playnow",
+      method: "POST"
+    })
+    .done(function(data) {
+        if (data === 'success') {
+            window.location = 'index.php';
+            return;
+        }
+        buttons.removeAttr('aria-disabled');
+        if (data === 'referral_invalid' || data === 'referral_ambiguous') {
+            myApp.alert('This invite is unavailable. You can continue without an invite.', 'Start Playing', function () {
+                window.location = 'index.php';
+            });
+        } else {
+            myApp.alert('Unable to start a new account. Try again or choose Register an Account.', 'Start Playing');
+        }
+    }).fail(function () {
+        buttons.removeAttr('aria-disabled');
+        myApp.alert('Check your connection and try again.', 'Start Playing');
+    });
+});
+
+function getOvenPageTime(element) {
+    const serverTime = Number(element.dataset.ovenServerTime);
+    if (!Number.isFinite(serverTime)) return null;
+
+    // Advance the database snapshot with elapsed time, independent of the device clock.
+    const elapsedClock = performance.now();
+    if (element.ovenClockStartedAt === undefined) element.ovenClockStartedAt = elapsedClock;
+    return serverTime + Math.floor((elapsedClock - element.ovenClockStartedAt) / 1000);
+}
+
+function updateKitchenOvenSummary(page) {
+    const summary = page.querySelector('[data-oven-summary]');
+    if (!summary) return null;
+    const now = getOvenPageTime(summary);
+    if (now === null || now < Number(summary.dataset.nextUpdate)) return now;
+
+    let cooking = 0;
+    let ready = 0;
+    let empty = 0;
+    let nextUpdate = Infinity;
+    const meals = new Map();
+    const actions = {stir: 0, taste: 0, season: 0};
+
+    for (const oven of page.querySelectorAll('[data-kitchen-oven]')) {
+        const {mealId, readyAt} = oven.dataset;
+        if (!mealId) {
+            empty++;
+            continue;
+        }
+
+        const isCooking = Number(readyAt) > now;
+        if (isCooking) {
+            cooking++;
+            nextUpdate = Math.min(nextUpdate, Number(readyAt));
+            if (!meals.has(mealId)) meals.set(mealId, {oven, count: 0});
+            meals.get(mealId).count++;
+        } else {
+            ready++;
+        }
+
+        for (const icon of oven.querySelectorAll('[data-oven-action]')) {
+            const availableAt = Number(icon.dataset.availableAt);
+            icon.hidden = !isCooking || availableAt > now;
+            if (!icon.hidden) actions[icon.dataset.ovenAction]++;
+            else if (isCooking) nextUpdate = Math.min(nextUpdate, availableAt);
+        }
+    }
+
+    summary.querySelector('[data-oven-cooking]').textContent = cooking + ' cooking';
+    const readyLabel = summary.querySelector('[data-oven-ready]');
+    readyLabel.textContent = ready + ' ready to collect';
+    readyLabel.classList.toggle('oven-ready', ready > 0);
+    summary.querySelector('[data-oven-empty]').textContent = empty + ' empty';
+    const mealIcons = summary.querySelector('[data-oven-meals]');
+    mealIcons.replaceChildren();
+    for (const {oven, count} of meals.values()) {
+        const group = document.createElement('span');
+        const icon = document.createElement('img');
+        icon.src = oven.querySelector('.item-media img').src;
+        icon.alt = oven.querySelector('[data-oven-meal-name]').textContent;
+        group.append(icon);
+        if (count > 1) group.append(' ×' + count);
+        mealIcons.append(group);
+    }
+
+    actions.collect = ready;
+    for (const indicator of page.querySelectorAll('[data-oven-action-count]')) {
+        const count = actions[indicator.dataset.ovenActionCount];
+        indicator.textContent = count > 0 ? ' (' + count + ')' : '';
+    }
+
+    summary.dataset.nextUpdate = String(nextUpdate);
+    summary.hidden = false;
+    return now;
+}
+
+var cdtimer = setInterval(() => {
+    const page = mainView.activePage;
+    let ovenNow = null;
+    if (page?.name === 'kitchen') ovenNow = updateKitchenOvenSummary(page.container);
+    if (page?.name === 'oven') ovenNow = getOvenPageTime(page.container);
+    const ovenClock = ovenNow === null ? null : luxon.DateTime.fromSeconds(ovenNow);
+
+	for (const elm of document.querySelectorAll(`[data-countdown-to]`)) {
+  	const countdownTo = luxon.DateTime.fromISO(elm.dataset.countdownTo, {zone: "America/Chicago"})
+    const remaining = ovenClock && page.container.contains(elm) ? countdownTo.diff(ovenClock) : countdownTo.diffNow();
+    if (elm.dataset.removeMealStatusOnExpiry === '1' && remaining.toMillis() <= 0) {
+      elm.closest('li').remove();
+      continue;
+    }
+    let delta = remaining.shiftTo("hours", "minutes", "seconds").normalize()
+    if (delta.hours === 0) {
+      delta = delta.shiftTo("minutes", "seconds").normalize()
+    }
+    if (delta.hours === 0 && delta.minutes === 0) {
+      delta = delta.shiftTo("seconds").normalize()
+    }
+    // Round down seconds. Otherwise things like seconds=59.9 shows as 60 and it looks silly.
+    delta = delta.set({ seconds: delta.seconds - (delta.seconds % 1) })
+
+
+    if (delta.toMillis() > 0) {
+      elm.innerText = delta.toHuman({ unitDisplay: "short", maximumFractionDigits: 0 })
+    } else {
+      elm.innerText = "Completed"
+
+      if ($(elm).data('refresh') == 1) {
+        setTimeout(function(){
+          currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+          mainView.router.refreshPage();
+         }, 700);
+
+        $(elm).remove();
+      }
+    }
+
+
+  }
+
+  for (const elm of document.querySelectorAll(`[data-count-from]`)) {
+        const countFrom = luxon.DateTime.fromISO(elm.dataset.countFrom, {zone: "America/Chicago"});
+
+        // Safety check to prevent "reading properties of undefined"
+        if (!countFrom.isValid) continue;
+
+        let delta = luxon.DateTime.now().setZone("America/Chicago").diff(countFrom).shiftTo("hours", "minutes", "seconds").normalize();
+
+        if (delta.hours === 0) {
+            delta = delta.shiftTo("minutes", "seconds").normalize();
+        }
+
+        delta = delta.set({ seconds: Math.floor(delta.seconds) });
+        elm.innerText = delta.toHuman({ unitDisplay: "short", maximumFractionDigits: 0 });
+    }
+
+}, 800)
+
+
+function showEffect(img, target, options = {}) {
+  var harvest_animations = $('#harvest_animations').html();
+  if (options.force || harvest_animations == 1) {
+  	const contentArea = (typeof target === 'string' || target instanceof String) ? document.getElementById(target) : target;
+  	const rect = contentArea.getBoundingClientRect();
+  	const width = rect.width - 100;
+  	const height = rect.height;
+  	const qty = options.qty || rect.width / 20;
+  	for (let i = 0; i < qty; i++) {
+		const elm = document.createElement("img");
+		elm.setAttribute("class", "harvest-floater");
+		if (img.startsWith("/img")) {
+			elm.setAttribute("src", img);
+		} else if (/\.[a-z0-9]+(?:[?#].*)?$/i.test(img)) {
+			elm.setAttribute("src", "/img/"+img);
+		} else {
+			elm.setAttribute("src", "/img/"+img+".png");
+		}
+		elm.addEventListener("animationend", function() {
+	  	elm.remove();
+		});
+		// Roll for location and timing.
+		const x = Math.random() * width;
+		const y = rect.y + (Math.random() * height);
+		const floaterSize = 30 + (Math.random() * 70);
+		const duration = Math.random() + 1;
+		elm.style.zIndex = "999";
+		elm.style.left = `${x}px`;
+		elm.style.top = `${y}px`;
+		elm.style.animationDuration = `${duration}s`;
+		elm.style.width = `${floaterSize}px`;
+		elm.style.height = `${floaterSize}px`;
+		contentArea.after(elm);
+  	}
+  }
+}
+
+/**
+ * POST a request to worker.php.
+ * @param {string} action
+ * @param {Record<string, string | number | boolean>} params
+ */
+async function fetchWorker(action, params={}) {
+	params.go = action;
+	const qs = new URLSearchParams(params).toString();
+	let resp = await fetch(`worker.php?${qs}`, {method: 'POST'});
+	if (!resp.ok) {
+		throw `Error ${resp.status} from worker: ${await resp.text()}`;
+	}
+    if (/^(plantseed|digseed|usevjuice)$/.test(action)
+        && window.farmPush && window.farmPush.runtimePolicyActive && window.farmPush.runtimePolicyActive()) {
+        if (action === 'usevjuice') {
+            // Let the farm refresh while notifications catch up to the committed crop times.
+            void resp.clone().json().then(result => {
+                if (result.status === 'success') return window.farmPush.sync(true);
+            }).catch(() => {});
+        } else {
+            // Keep the response available to the caller after updating the native deadline.
+            await resp.clone().text();
+            await window.farmPush.sync(true);
+        }
+    }
+	return resp;
+}
+
+/**
+ * An async-compatible version of myApp.actions().
+ * @template T
+ * @param {{text: string, label?: boolean, color?: string, onClick?: (() => T)}[]} buttons
+ * @returns {Promise<T>}
+ */
+function actionsAsync(...buttons) {
+	return new Promise((resolve, reject) =>
+		myApp.actions(buttons.map(button => {
+			const originalOnClick = button.onClick || (() => null);
+			button.onClick = () => {
+				try {
+					resolve(originalOnClick());
+				} catch (error) {
+					reject(error);
+				}
+			};
+			return button;
+		}))
+	);
+}
+
+/**
+ * An async-compatbile version of myApp.alert().
+ * @param {string} text
+ * @param {string} title
+ * @returns {Promise<boolean>}
+ */
+function alertAsync(text, title) {
+	return new Promise(resolve =>
+		myApp.alert(text, title, () => resolve(true))
+	);
+}
+
+function showOpenItemResults(html, onClose) {
+	if (typeof html !== 'string' || !html.trim().startsWith('<div data-open-item-results ')) {
+		const message = html === "You don't have that many!" || html === "You've already settled into Redbrook. Send this to a new friend!"
+			? html : "Couldn't confirm the opening. Check your inventory before trying again.";
+		myApp.alert(message, 'Sorry!', onClose);
+		return;
+	}
+	const modal = myApp.alert(html, 'Success!', onClose);
+	const list = modal.querySelector('.open-item-rewards');
+	const hint = modal.querySelector('.open-item-scroll-hint');
+	if (!list || !hint) return;
+
+	const showScrollHint = () => {
+		if (list.scrollHeight <= list.clientHeight) return;
+		hint.hidden = false;
+		list.tabIndex = 0;
+		modal.style.marginTop = -Math.round(modal.offsetHeight / 2) + 'px';
+	};
+	if (modal.classList.contains('modal-in')) showScrollHint();
+	else $$(modal).once('modal:open', showScrollHint);
+}
+
+/**
+ * A simple confirmation prompt.
+ * @param {string} label
+ */
+function actionsConfirm(label) {
+	return actionsAsync(
+		{
+			text: label,
+			label: true,
+		},
+		{
+			text: 'Yes',
+			onClick: () => true,
+		},
+		{
+			text: 'Cancel',
+			color: 'red',
+			onClick: function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+				return false;
+			}
+		},
+	)
+}
+
+const animateCSS = (element, animation, prefix = 'animate__') =>
+	// We create a Promise and return it
+	new Promise((resolve, reject) => {
+	const animationName = `${prefix}${animation}`;
+	const node = document.querySelector(element);
+
+	if (node !== null) {
+		node.classList.add(`${prefix}animated`, animationName);
+
+		// When the animation ends, we clean the classes and resolve the Promise
+		function handleAnimationEnd(event) {
+		event.stopPropagation();
+		node.classList.remove(`${prefix}animated`, animationName);
+		resolve('Animation ended');
+		}
+
+		node.addEventListener('animationend', handleAnimationEnd, {once: true});
+	}
+});
+
+
+// for use on input fields that need commas, just add class="addcommas" to the input field
+$(document).on('input', '.addcommas', function() {
+	let originalValue = this.value;
+    let caretPos = this.selectionStart;
+    let originalBeforeCaret = originalValue.substring(0, caretPos);
+    let unformattedBeforeCaret = removeCommas(originalBeforeCaret);
+    let unformattedValue = removeCommas(originalValue);
+    let formattedValue = addCommas(unformattedValue);
+    this.value = formattedValue;
+
+    let newCaretPos = addCommas(unformattedBeforeCaret).length;
+
+    if (formattedValue.length > originalValue.length && formattedValue[newCaretPos -1] === ',')
+    {
+            newCaretPos = newCaretPos; // Do nothing!
+    }
+
+    this.setSelectionRange(newCaretPos, newCaretPos);
+});
+
+function addCommas(value) {
+  // Remove anything that is not a digit
+  let cleanedValue = value.replace(/[^0-9]/g, '');
+
+  // Add commas
+  return cleanedValue.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function removeCommas(formattedValue) {
+  return formattedValue.replace(/,/g, '');
+}
+//Quick meals
+var quickMealPreferenceSaveInProgress = false;
+var quickMealPreferencePendingValue = null;
+var quickMealOrganizerDonePending = false;
+var quickMealDraggedItem = null;
+var quickMealDragChanged = false;
+var quickMealDragState = null;
+var quickMealContentRequest = null;
+var quickMealResizeTimer = null;
+var quickMealViewportWidth = window.innerWidth;
+var quickMealViewportHeight = window.innerHeight;
+
+function updateQuickMealColumns() {
+	document.querySelectorAll('#meal-picker-content .quick-meal-grid').forEach(function(grid) {
+		var gap = parseFloat(window.getComputedStyle(grid).columnGap) || 0;
+		// Match the original 88px minimum columns, including space between cards.
+		var columns = Math.max(1, Math.floor((grid.getBoundingClientRect().width + gap) / (88 + gap)));
+		grid.style.setProperty('--quick-meal-columns', columns);
+	});
+}
+
+function resizeQuickMealsPanel() {
+	updateQuickMealColumns();
+	var panel = $('.meal-picker');
+	var scrollContainer = panel.find('.picker-modal-inner')[0];
+	var closeButton = $('#closemealsbtn')[0];
+	// Include heading margins and the complete footer in the panel's natural height.
+	var panelheight = Math.ceil(closeButton.getBoundingClientRect().bottom - panel[0].getBoundingClientRect().top + scrollContainer.scrollTop + 8);
+	panelheight = Math.min(panelheight, window.innerHeight);
+	panel.stop(true, false).animate({height: panelheight+"px"}, 250);
+}
+
+function setQuickMealOrganizerMode(isOrganizing) {
+	$('#quick-meals-title').text(isOrganizing ? 'Organize Quick Meals' : 'Consume a meal');
+	$('#quick-meals-display-actions').toggle(!isOrganizing);
+	$('#done-organize-quick-meals').toggle(isOrganizing).css('opacity', 1);
+	$('#quick-meals-close-spacing').toggle(isOrganizing);
+}
+
+function replaceQuickMealContent(html, isOrganizing, afterReplace) {
+	finishQuickMealOrganizerDrag(true);
+	var content = $('#meal-picker-content');
+	var panel = $('.meal-picker');
+	var currentHeight = panel.height();
+
+	panel.stop(true, false).height(currentHeight);
+	// Replace in the same frame rather than exposing the panel background between views.
+	content.stop(true, true).css('opacity', 1);
+	setQuickMealOrganizerMode(isOrganizing);
+	$('.meal-picker .picker-modal-inner').scrollTop(0);
+	content.html(html);
+	if (afterReplace) {
+		afterReplace();
+	}
+	resizeQuickMealsPanel();
+}
+
+function getQuickMealPreferenceValue() {
+	var preferences = [];
+	$('.quick-meal-organizer-grid').find('.quick-meal-organizer-item[data-id]').each(function () {
+		var itemId = parseInt($(this).data('id'), 10);
+		var visible = $(this).find('.quick-meal-visible-toggle').is(':checked') ? 1 : 0;
+		if (itemId > 0) {
+			preferences.push(itemId + '|' + visible);
+		}
+	});
+
+	return preferences.join(',');
+}
+
+function moveQuickMealOrganizerItem(targetItem) {
+	if (!quickMealDraggedItem || !targetItem || quickMealDraggedItem === targetItem) {
+		return;
+	}
+
+	var items = Array.from(quickMealDraggedItem.parentNode.children);
+	var previousBounds = items.map(function(item) { return item.getBoundingClientRect(); });
+	var draggedIndex = $(quickMealDraggedItem).index();
+	var targetIndex = $(targetItem).index();
+	if (draggedIndex < targetIndex) {
+		$(targetItem).after(quickMealDraggedItem);
+	} else {
+		$(targetItem).before(quickMealDraggedItem);
+	}
+	quickMealDragChanged = true;
+	items.forEach(function(item, index) {
+		if (item.quickMealReorderAnimation) {
+			item.quickMealReorderAnimation.cancel();
+		}
+		if (item === quickMealDraggedItem || !item.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			return;
+		}
+		var bounds = item.getBoundingClientRect();
+		var x = previousBounds[index].left - bounds.left;
+		var y = previousBounds[index].top - bounds.top;
+		if (x || y) {
+			item.quickMealReorderAnimation = item.animate([
+				{transform: 'translate(' + x + 'px, ' + y + 'px)'},
+				{transform: 'translate(0, 0)'}
+			], {duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)'});
+		}
+	});
+}
+
+function finishQuickMealOrganizerDrag(cancelled) {
+	var state = quickMealDragState;
+	if (!state) {
+		return;
+	}
+
+	cancelAnimationFrame(state.frame);
+	$(document).off('.quickMealsDrag');
+	$(window).off('.quickMealsDrag');
+	quickMealDragState = null;
+	quickMealDraggedItem = null;
+	if (state.grid.hasPointerCapture(state.pointerId)) {
+		state.grid.releasePointerCapture(state.pointerId);
+	}
+	if (cancelled) {
+		state.originalOrder.forEach(function(item) {
+			if (item.quickMealReorderAnimation) {
+				item.quickMealReorderAnimation.cancel();
+			}
+			state.grid.appendChild(item);
+		});
+	}
+	var bounds = state.item.getBoundingClientRect();
+	var cleanup = function() {
+		state.preview.remove();
+		if (quickMealDraggedItem !== state.item) {
+			state.item.classList.remove('is-dragging');
+		}
+	};
+	if (!cancelled && state.preview.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		var landing = state.preview.animate([
+			{transform: state.preview.style.transform},
+			{transform: 'translate3d(' + bounds.left + 'px, ' + bounds.top + 'px, 0) scale(1)'}
+		], {duration: 140, easing: 'ease-out', fill: 'forwards'});
+		landing.onfinish = cleanup;
+		landing.oncancel = cleanup;
+	} else {
+		cleanup();
+	}
+	if (!cancelled && quickMealDragChanged && state.originalOrder.some(function(item, index) { return state.grid.children[index] !== item; })) {
+		queueQuickMealPreferenceSave();
+	}
+	quickMealDragChanged = false;
+}
+
+function updateQuickMealOrganizerDrag() {
+	var state = quickMealDragState;
+	if (!state) {
+		return;
+	}
+	if (!state.grid.isConnected) {
+		finishQuickMealOrganizerDrag(true);
+		return;
+	}
+	state.preview.style.transform = 'translate3d(' + (state.x - state.offsetX) + 'px, ' + (state.y - state.offsetY) + 'px, 0) scale(1.04)';
+	if (!state.moved) {
+		state.frame = requestAnimationFrame(updateQuickMealOrganizerDrag);
+		return;
+	}
+	var scrollBounds = state.scrollContainer.getBoundingClientRect();
+	if (state.y < scrollBounds.top + 60) {
+		state.scrollContainer.scrollTop -= Math.min(12, (scrollBounds.top + 60 - state.y) / 5);
+	} else if (state.y > scrollBounds.bottom - 60) {
+		state.scrollContainer.scrollTop += Math.min(12, (state.y - scrollBounds.bottom + 60) / 5);
+	}
+	var gridBounds = state.grid.getBoundingClientRect();
+	if (state.x >= gridBounds.left && state.x <= gridBounds.right && state.y >= Math.max(gridBounds.top, scrollBounds.top) && state.y <= Math.min(gridBounds.bottom, scrollBounds.bottom)) {
+		var nearest = null;
+		var nearestDistance = Infinity;
+		Array.from(state.grid.children).forEach(function(item) {
+			// Use layout positions so the sliding animation cannot move the drop targets.
+			var x = gridBounds.left + item.offsetLeft + item.offsetWidth / 2 - state.x;
+			var y = gridBounds.top + item.offsetTop + item.offsetHeight / 2 - state.y;
+			var distance = x * x + y * y;
+			if (distance < nearestDistance) {
+				nearest = item;
+				nearestDistance = distance;
+			}
+		});
+		moveQuickMealOrganizerItem(nearest);
+	}
+	state.frame = requestAnimationFrame(updateQuickMealOrganizerDrag);
+}
+
+function bindQuickMealOrganizer() {
+	var organizer = $('.quick-meal-organizer-grid');
+	organizer.off('.quickMealsOrganizer');
+	organizer.on('dragstart.quickMealsOrganizer', '.quick-meal-drag-handle', function(event) {
+		event.preventDefault();
+	});
+	organizer.on('pointerdown.quickMealsOrganizer', '.quick-meal-drag-handle', function(event) {
+		var pointer = event.originalEvent;
+		if (quickMealDragState || !pointer.isPrimary || pointer.button !== 0) {
+			return;
+		}
+		event.preventDefault();
+		var item = $(this).closest('.quick-meal-organizer-item')[0];
+		var bounds = item.getBoundingClientRect();
+		var preview = item.cloneNode(true);
+		preview.classList.remove('is-dragging');
+		preview.classList.add('quick-meal-drag-preview');
+		preview.removeAttribute('data-id');
+		preview.setAttribute('aria-hidden', 'true');
+		preview.querySelectorAll('[id]').forEach(function(element) { element.removeAttribute('id'); });
+		preview.style.width = bounds.width + 'px';
+		preview.style.height = bounds.height + 'px';
+		preview.style.color = window.getComputedStyle(item).color;
+		preview.style.transform = 'translate3d(' + bounds.left + 'px, ' + bounds.top + 'px, 0) scale(1.04)';
+		document.body.appendChild(preview);
+		quickMealDraggedItem = item;
+		quickMealDragChanged = false;
+		quickMealDragState = {
+			item: item,
+			grid: organizer[0],
+			preview: preview,
+			scrollContainer: $('.meal-picker .picker-modal-inner')[0],
+			originalOrder: Array.from(organizer[0].children),
+			pointerId: pointer.pointerId,
+			x: pointer.clientX,
+			y: pointer.clientY,
+			startX: pointer.clientX,
+			startY: pointer.clientY,
+			moved: false,
+			offsetX: pointer.clientX - bounds.left,
+			offsetY: pointer.clientY - bounds.top
+		};
+		item.classList.add('is-dragging');
+		organizer[0].setPointerCapture(pointer.pointerId);
+		$(document).on('pointermove.quickMealsDrag', function(moveEvent) {
+			var move = moveEvent.originalEvent;
+			if (quickMealDragState && move.pointerId === quickMealDragState.pointerId) {
+				quickMealDragState.x = move.clientX;
+				quickMealDragState.y = move.clientY;
+				if (Math.hypot(move.clientX - quickMealDragState.startX, move.clientY - quickMealDragState.startY) > 4) {
+					quickMealDragState.moved = true;
+				}
+				moveEvent.preventDefault();
+			}
+		});
+		$(document).on('pointerup.quickMealsDrag pointercancel.quickMealsDrag', function(endEvent) {
+			if (quickMealDragState && endEvent.originalEvent.pointerId === quickMealDragState.pointerId) {
+				if (endEvent.type === 'pointerup') {
+					cancelAnimationFrame(quickMealDragState.frame);
+					updateQuickMealOrganizerDrag();
+				}
+				finishQuickMealOrganizerDrag(endEvent.type === 'pointercancel');
+			}
+		});
+		$(window).on('blur.quickMealsDrag', function() { finishQuickMealOrganizerDrag(true); });
+		quickMealDragState.frame = requestAnimationFrame(updateQuickMealOrganizerDrag);
+	});
+	organizer.on('lostpointercapture.quickMealsOrganizer', function() {
+		finishQuickMealOrganizerDrag(true);
+	});
+}
+
+$(document).on('close', '.meal-picker', function() { finishQuickMealOrganizerDrag(true); });
+
+function loadQuickMealOrganizer() {
+	quickMealOrganizerDonePending = false;
+	if (quickMealContentRequest) {
+		quickMealContentRequest.abort();
+	}
+
+	var randomnumber = Math.floor(Math.random()*500000);
+	var organizerRequest = $.ajax({
+		url: 'worker.php?cachebuster=' + randomnumber + '&go=get_quick_meal_organizer',
+		method: 'GET'
+	});
+	quickMealContentRequest = organizerRequest;
+	organizerRequest
+	.done(function (html) {
+		replaceQuickMealContent(html, true, bindQuickMealOrganizer);
+	})
+	.fail(function (request, status) {
+		if (status === 'abort') {
+			return;
+		}
+		myApp.alert('The Quick Meals organizer could not be loaded.', 'Unable to Load');
+	})
+	.always(function () {
+		if (quickMealContentRequest === organizerRequest) {
+			quickMealContentRequest = null;
+		}
+	});
+}
+
+function quickMealPreferenceSaveFailed() {
+	quickMealPreferencePendingValue = null;
+	quickMealOrganizerDonePending = false;
+	myApp.alert(
+		'Your Quick Meals preferences could not be saved. The organizer will be reloaded.',
+		'Unable to Save',
+		function () {
+			loadQuickMealOrganizer();
+		}
+	);
+}
+
+function saveNextQuickMealPreferenceValue() {
+	if (quickMealPreferenceSaveInProgress || quickMealPreferencePendingValue === null) {
+		return;
+	}
+
+	var preferenceValue = quickMealPreferencePendingValue;
+	quickMealPreferencePendingValue = null;
+	quickMealPreferenceSaveInProgress = true;
+	var saveFailed = false;
+
+	$.ajax({
+		url: 'worker.php?go=save_quick_meal_preferences',
+		method: 'POST',
+		dataType: 'json',
+		data: {preferences: preferenceValue}
+	})
+	.done(function (data) {
+		if (!data || data.status !== 'success') {
+			saveFailed = true;
+		}
+	})
+	.fail(function () {
+		saveFailed = true;
+	})
+	.always(function () {
+		quickMealPreferenceSaveInProgress = false;
+		if (saveFailed) {
+			quickMealPreferenceSaveFailed();
+			return;
+		}
+
+		if (quickMealPreferencePendingValue !== null) {
+			saveNextQuickMealPreferenceValue();
+			return;
+		}
+
+		if (quickMealOrganizerDonePending) {
+			quickMealOrganizerDonePending = false;
+			getQuickMeals();
+		}
+	});
+}
+
+function queueQuickMealPreferenceSave() {
+	var preferenceValue = getQuickMealPreferenceValue();
+	if (preferenceValue.length > 250) {
+		quickMealPreferenceSaveFailed();
+		return;
+	}
+
+	quickMealPreferencePendingValue = preferenceValue;
+	saveNextQuickMealPreferenceValue();
+}
+
+$(document).on('click', '.usemealbtn', function() {
+	method = $(this).data('method');
+    var id = $(this).data('id');
+    var amt = 1;
+    var name = $(this).data('name');
+    var amt_onhand = $(this).data('onhand');
+    var description = $(this).data('description');
+
+    if (id > 0 && amt <= amt_onhand && amt > 0) {
+        var buttons = [
+        {
+            text: 'Use ' + amt + 'x ' + name + '?</br></br>' + description,
+            label: true
+        },
+        {
+            text: 'Yes',
+            onClick: function () {
+
+                $.ajax(
+                    {
+                        url: "worker.php?go=" + method + "&id=" + id + "&amt=" + amt + "&count=" + amt,
+                        method: "POST"
+                       }
+                )
+                .done(
+                    function (data) {
+                        switch (data) {
+                            case "limit":
+                                myApp.alert(
+                                    "You have reached your limit on Active Effects.  You can increase this at the Farm Supply in Town.",
+                                    'Sorry!',
+                                    function () {
+                                        // save current scroll before page refresh
+                                        currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+
+                                        // refreshes both this page and prev page
+                                        mainView.router.refreshPage();
+                                    }
+                                );
+                      break;
+                            case "error":
+                                myApp.alert(
+                                    "You can't use this item again right now",
+                                    'Sorry!',
+                                    function () {
+                                        // save current scroll before page refresh
+                                        currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+
+                                        // refreshes both this page and prev page
+                                        mainView.router.refreshPage();
+                                    }
+                                );
+                               break;
+                            case "success":
+                                // save current scroll before page refresh
+								currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+
+								// refreshes both this page and prev page
+								mainView.router.refreshPage();
+
+								getQuickMeals();
+                               break;
+							default: <!-- this is the return from using a count based meal -->
+								data = JSON.parse(data);
+								if (data.error) {
+									myApp.alert(
+											"You can't use this item again right now",
+											'Sorry!',
+											function () {
+												// save current scroll before page refresh
+												currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+
+												// refreshes both this page and prev page
+												mainView.router.refreshPage();
+											}
+										);
+									} else {
+										// save current scroll before page refresh
+										currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+
+										// refreshes both this page and prev page
+										mainView.router.refreshPage();
+
+										getQuickMeals();
+									}
+							break;
+                        } // end switch
+
+                    }
+                );
+
+            }
+        },
+        {
+            text: 'Cancel',
+            color: 'red',
+            onClick: function () {
+
+            }
+        },
+        ];
+        myApp.actions(buttons);
+    }
+
+    return false;
+}
+);
+
+$(document).on('click', '#closemealsbtn', function() {
+	myApp.closeModal('.meal-picker');
+});
+
+$(document).on('click', '#refresh-quick-meals', function() {
+	getQuickMeals();
+});
+
+$(document).on('click', '#organize-quick-meals', function() {
+	loadQuickMealOrganizer();
+	return false;
+});
+
+$(document).on('click', '#done-organize-quick-meals', function() {
+	if (quickMealPreferenceSaveInProgress || quickMealPreferencePendingValue !== null) {
+		quickMealOrganizerDonePending = true;
+		$(this).css('opacity', 0.5);
+	} else {
+		getQuickMeals();
+	}
+	return false;
+});
+
+$(document).on('change', '#meal-picker-content .quick-meal-visible-toggle', function() {
+	$(this).closest('.quick-meal-organizer-item').toggleClass('is-hidden', !$(this).is(':checked'));
+	queueQuickMealPreferenceSave();
+});
+
+$(document).on('click', '#triplecookie-quick-meals', function() {
+	var buttons = [
+	{
+		text: 'Use Triple Cookies?<br>(Make sure you have enough open meal slots)',
+		label: true
+	},
+	{
+		text: 'Yes',
+		onClick: function () {
+
+			$.when(
+			  $.post("worker.php?go=usemultitem&id=716&amt=1&count=1"),
+			  $.post("worker.php?go=usemultitem&id=699&amt=1&count=1"),
+			  $.post("worker.php?go=usemultitem&id=657&amt=1&count=1")
+			).done(function (r1, r2, r3) {
+			  const responses = [r1[0], r2[0], r3[0]];
+			  getQuickMeals();
+
+			  if (responses.includes("limit")) {
+				  myApp.alert("You have reached your active meal limit.", "Limit Reached");
+				  return;
+			  }
+
+			  currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+			  mainView.router.refreshPage();
+			});
+		}
+	},
+	{
+		text: 'Cancel',
+		color: 'red',
+		onClick: function () {
+			getQuickMeals();
+		}
+	},
+	];
+	myApp.actions(buttons);
+});
+
+$(document).on('click', '#mealsbtn', function() {
+	getQuickMeals();
+    myApp.pickerModal('.meal-picker');
+  });
+
+  $(document).ready(function() {
+	calibrateTracker();
+  });
+
+function getQuickMeals() {
+	if (quickMealContentRequest) {
+		quickMealContentRequest.abort();
+	}
+	let pagewidth = window.innerWidth;
+	var randomnumber=Math.floor(Math.random()*500000);
+	var displayRequest = $.ajax({
+		url: 'worker.php?cachebuster='+randomnumber+'&go=get_quick_meal_display&pagewidth='+pagewidth,
+		method: 'GET'
+	});
+	quickMealContentRequest = displayRequest;
+	displayRequest
+	.done(function (html) {
+		replaceQuickMealContent(html, false, function () {
+			let activemeals = $("#meal-info").data("active-meals");
+			// if(activemeals > 0) {
+			//	$("#mealsbtn").addClass("button-highlight");
+			//	}else{
+			//	$("#mealsbtn").removeClass("button-highlight");
+			//}
+		});
+	})
+	.always(function () {
+		if (quickMealContentRequest === displayRequest) {
+			quickMealContentRequest = null;
+		}
+	});
+
+	myApp.hideIndicator();
+}
+
+$(window).on('resize.quickMeals', function() {
+	clearTimeout(quickMealResizeTimer);
+	quickMealResizeTimer = setTimeout(function() {
+		var viewportWidth = window.innerWidth;
+		var viewportHeight = window.innerHeight;
+		if (viewportWidth === quickMealViewportWidth && viewportHeight === quickMealViewportHeight) {
+			return;
+		}
+
+		quickMealViewportWidth = viewportWidth;
+		quickMealViewportHeight = viewportHeight;
+		if (!$('.meal-picker').hasClass('modal-in')) {
+			return;
+		}
+
+		if ($('#done-organize-quick-meals').is(':visible')) {
+			loadQuickMealOrganizer();
+		} else {
+			getQuickMeals();
+		}
+	}, 250);
+});
+
+function getEffectListState(storageKey) {
+	try {
+		return localStorage.getItem(storageKey) === '1';
+	} catch (error) {
+		return false;
+	}
+}
+
+function setEffectListState(storageKey, isHidden) {
+	try {
+		localStorage.setItem(storageKey, isHidden ? '1' : '0');
+	} catch (error) {
+
+	}
+}
+
+function updateEffectListToggle($toggle) {
+	var target = $toggle.data('target');
+	var storageKey = $toggle.data('storage-key');
+	var isHidden = getEffectListState(storageKey);
+
+	$('#' + target).toggle(!isHidden);
+	$toggle.text(isHidden ? '[Show]' : '[Hide]');
+}
+
+function initEffectListToggles(scope) {
+	$(scope || document).find('.toggle-effect-list').each(function() {
+		updateEffectListToggle($(this));
+	});
+}
+
+$(document).on('click', '.toggle-effect-list', function() {
+	var $toggle = $(this);
+	var storageKey = $toggle.data('storage-key');
+	var isHidden = getEffectListState(storageKey);
+
+	setEffectListState(storageKey, !isHidden);
+	updateEffectListToggle($toggle);
+});
+
+var sectionAccordionSelector = '.accordion-item[data-storage-key], .accordion-item[data-closed-on-entry]';
+
+function initSectionAccordions(scope) {
+	$(scope || document).find(sectionAccordionSelector).each(function() {
+		var $accordion = $(this);
+		var isHidden = $accordion.is('[data-closed-on-entry]') || getEffectListState($accordion.data('storage-key'));
+		$accordion.toggleClass('accordion-item-expanded', !isHidden);
+		$accordion.children('.accordion-item-content').css('height', isHidden ? '' : 'auto').prop('inert', isHidden);
+		$accordion.children('.item-link').attr('aria-expanded', isHidden ? 'false' : 'true');
+	});
+}
+
+$(document).on('accordion:open accordion:close', sectionAccordionSelector, function(event) {
+	if (event.target !== this) return;
+	var $accordion = $(this);
+	var storageKey = $accordion.data('storage-key');
+	var isHidden = event.type === 'accordion:close';
+	if (storageKey) setEffectListState(storageKey, isHidden);
+	$accordion.children('.accordion-item-content').prop('inert', isHidden);
+	$accordion.children('.item-link').attr('aria-expanded', isHidden ? 'false' : 'true');
+});
+
+$(document).ready(function() {
+	initEffectListToggles(document);
+	initSectionAccordions(document);
+});
+
+$$(mainView.container).on('page:init', function(e) {
+	initEffectListToggles(e.target);
+	initSectionAccordions(e.target);
+});
+
+$$(mainView.container).on('page:reinit', function(e) {
+	initSectionAccordions(e.target);
+});
+
+var holdHomeTimer = null;
+var isHoldingHome = false;
+var holdHomeStartX = 0;
+var holdHomeStartY = 0;
+var holdHomeSuppressClick = false;
+var holdHomeSuppressClickTimer = null;
+var holdHomeMenuEl = null;
+var holdHomeOutsideBound = false;
+var holdHomeMenuButtons = [
+	{ text: '<i class="fa fa-fw fa-palette"></i> Art Gallery', href: 'gallery.php' },
+	{ text: '<i class="fa fa-fw fa-star"></i> Achievements', href: 'achievements.php' },
+	{ text: '<i class="fa fa-fw fa-info-circle"></i> Game Updates', href: 'about.php' },
+	{ text: '<i class="fa fa-fw fa-paw"></i> Pet Shop', href: 'pets.php' },
+	{ text: '<i class="fa-solid fa-coins fa-fw"></i> Wishing Well', href: 'well.php' },
+	{ text: '<i class="fa fa-fw fa-unlock"></i> Locksmith', href: 'locksmith.php' },
+	{ text: '<i class="fa fa-fw fa-gears"></i> Craftworks', href: 'craftworks.php' },
+	{ text: '<i class="fa fa-fw fa-gift"></i> Friendship Levels', href: 'npclevels.php' },
+	{ text: '<i class="fa fa-fw fa-handshake"></i> Exchange Center', href: 'exchange.php' },
+	{ text: '<i class="fa-solid fa-gopuram"></i> Temple of Reward', href: 'temple.php' },
+	{ text: '<i class="fa-solid fa-list"></i> Help Needed', href: 'quests.php' },
+	{ text: '<i class="fa-solid fa-check"></i> Daily Chores', href: 'daily.php' }
+];
+
+function isHomeBtnTarget(target) {
+	while (target && target !== document) {
+		if (target.id === 'homebtn') {
+			return true;
+		}
+
+		target = target.parentNode;
+	}
+
+	return false;
+}
+
+function getHoldHomeTouch(event) {
+	var originalEvent = event.originalEvent || event;
+	var touch = originalEvent.touches && originalEvent.touches[0];
+
+	if (!touch && originalEvent.changedTouches) {
+		touch = originalEvent.changedTouches[0];
+	}
+
+	return touch || originalEvent;
+}
+
+function clearHoldHomeTimer() {
+	isHoldingHome = false;
+
+	if (holdHomeTimer) {
+		clearTimeout(holdHomeTimer);
+		holdHomeTimer = null;
+	}
+}
+
+function suppressHoldHomeClick() {
+	holdHomeSuppressClick = true;
+
+	if (holdHomeSuppressClickTimer) {
+		clearTimeout(holdHomeSuppressClickTimer);
+	}
+
+	holdHomeSuppressClickTimer = setTimeout(function() {
+		holdHomeSuppressClick = false;
+		holdHomeSuppressClickTimer = null;
+	}, 1200);
+}
+
+function isHoldHomeMenuTarget(target) {
+	return holdHomeMenuEl && holdHomeMenuEl.contains(target);
+}
+
+function closeHoldHomeMenu() {
+	if (!holdHomeMenuEl) {
+		return;
+	}
+
+	holdHomeMenuEl.classList.remove('hold-home-menu-open');
+
+	if (holdHomeOutsideBound) {
+		document.removeEventListener('mousedown', handleHoldHomeOutside, true);
+		document.removeEventListener('touchstart', handleHoldHomeOutside, true);
+		document.removeEventListener('keydown', handleHoldHomeKeydown, true);
+		holdHomeOutsideBound = false;
+	}
+}
+
+function handleHoldHomeOutside(event) {
+	if (isHomeBtnTarget(event.target) || isHoldHomeMenuTarget(event.target)) {
+		return;
+	}
+
+	closeHoldHomeMenu();
+}
+
+function handleHoldHomeKeydown(event) {
+	if (event.key === 'Escape') {
+		closeHoldHomeMenu();
+	}
+}
+
+function buildHoldHomeMenu() {
+	if (holdHomeMenuEl) {
+		return holdHomeMenuEl;
+	}
+
+	holdHomeMenuEl = document.createElement('div');
+	holdHomeMenuEl.id = 'hold-home-menu';
+	holdHomeMenuEl.className = 'hold-home-menu';
+	holdHomeMenuEl.setAttribute('role', 'menu');
+
+	var html = '';
+	for (var i = 0; i < holdHomeMenuButtons.length; i++) {
+		html += '<button type="button" class="hold-home-menu-item" data-href="' + holdHomeMenuButtons[i].href + '">' + holdHomeMenuButtons[i].text + '</button>';
+	}
+	html += '<button type="button" class="hold-home-menu-item hold-home-menu-cancel">Cancel</button>';
+	holdHomeMenuEl.innerHTML = html;
+
+	holdHomeMenuEl.addEventListener('click', function(event) {
+		var target = event.target;
+		while (target && target !== holdHomeMenuEl && !target.classList.contains('hold-home-menu-item')) {
+			target = target.parentNode;
+		}
+
+		event.preventDefault();
+		event.stopPropagation();
+
+		if (!target || target === holdHomeMenuEl || target.classList.contains('hold-home-menu-cancel')) {
+			closeHoldHomeMenu();
+			return;
+		}
+
+		closeHoldHomeMenu();
+		mainView.router.loadPage(target.getAttribute('data-href'));
+	});
+
+	document.body.appendChild(holdHomeMenuEl);
+
+	return holdHomeMenuEl;
+}
+
+function positionHoldHomeMenu(menuEl) {
+	var homeBtn = document.getElementById('homebtn');
+
+	if (!homeBtn) {
+		return;
+	}
+
+	var rect = homeBtn.getBoundingClientRect();
+	var left = Math.max(8, Math.min(rect.left, window.innerWidth - menuEl.offsetWidth - 8));
+
+	menuEl.style.left = left + 'px';
+	menuEl.style.bottom = Math.max(58, window.innerHeight - rect.top + 6) + 'px';
+}
+
+function showHoldHomeMenu() {
+	var menuEl = buildHoldHomeMenu();
+
+	menuEl.classList.add('hold-home-menu-open');
+	positionHoldHomeMenu(menuEl);
+
+	if (!holdHomeOutsideBound) {
+		setTimeout(function() {
+			document.addEventListener('mousedown', handleHoldHomeOutside, true);
+			document.addEventListener('touchstart', handleHoldHomeOutside, true);
+			document.addEventListener('keydown', handleHoldHomeKeydown, true);
+			holdHomeOutsideBound = true;
+		}, 0);
+	}
+}
+
+function handleHoldHomeStart(event) {
+	if (event.type === 'mousedown' && event.button !== 0) {
+		clearHoldHomeTimer();
+		return;
+	}
+
+	if (event.touches && event.touches.length > 1) {
+		clearHoldHomeTimer();
+		return;
+	}
+
+	var touch = getHoldHomeTouch(event);
+	holdHomeStartX = touch.clientX || 0;
+	holdHomeStartY = touch.clientY || 0;
+	isHoldingHome = true;
+
+	if (holdHomeTimer) {
+		clearTimeout(holdHomeTimer);
+	}
+
+	holdHomeTimer = setTimeout(function() {
+		if (!isHoldingHome) {
+			return;
+		}
+
+		holdHomeTimer = null;
+		isHoldingHome = false;
+		suppressHoldHomeClick();
+		showHoldHomeMenu();
+	}, 550);
+}
+
+function handleHoldHomeMove(event) {
+	if (!isHoldingHome) {
+		return;
+	}
+
+	if (event.touches && event.touches.length > 1) {
+		clearHoldHomeTimer();
+		return;
+	}
+
+	var touch = getHoldHomeTouch(event);
+	var moveX = Math.abs((touch.clientX || 0) - holdHomeStartX);
+	var moveY = Math.abs((touch.clientY || 0) - holdHomeStartY);
+
+	if (moveX > 12 || moveY > 12) {
+		clearHoldHomeTimer();
+	}
+}
+
+function handleHoldHomeClick(event) {
+	if (holdHomeSuppressClick) {
+		holdHomeSuppressClick = false;
+		if (holdHomeSuppressClickTimer) {
+			clearTimeout(holdHomeSuppressClickTimer);
+			holdHomeSuppressClickTimer = null;
+		}
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		return false;
+	}
+
+	if (mainView.activePage && mainView.activePage.name === 'index-1') {
+		currentScroll = 0;
+		$$(mainView.activePage.container).find('.page-content').scrollTo(0, 0, 300);
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		return false;
+	}
+}
+
+function handleHoldHomeContextMenu(event) {
+	if (!isHomeBtnTarget(event.target)) {
+		return;
+	}
+
+	clearHoldHomeTimer();
+	suppressHoldHomeClick();
+	showHoldHomeMenu();
+	event.preventDefault();
+	event.stopImmediatePropagation();
+	return false;
+}
+
+if (!window.homeBtnHoldInitialized) {
+	window.homeBtnHoldInitialized = true;
+	document.addEventListener('contextmenu', handleHoldHomeContextMenu, true);
+	document.addEventListener('dragstart', function(event) {
+		if (!isHomeBtnTarget(event.target)) {
+			return;
+		}
+
+		event.preventDefault();
+		event.stopImmediatePropagation();
+	}, true);
+}
+
+$("#homebtn")
+	.off(".homehold")
+	.on("touchstart.homehold mousedown.homehold", handleHoldHomeStart)
+	.on("touchmove.homehold mousemove.homehold", handleHoldHomeMove)
+	.on("touchend.homehold touchcancel.homehold mouseup.homehold mouseleave.homehold", clearHoldHomeTimer)
+	.on("click.homehold", handleHoldHomeClick);
+
+// ------------- profile flag popovers ----------------- //
+myApp.onPageAfterAnimation('profile', function (page) {
+	const content = page.container.querySelector('#popover-content');
+	const flag = page.navbarInnerContainer?.querySelector('.country-flag');
+	if (!content || !flag) return;
+
+	loadTooltipScripts().done(function() {
+		if (!flag.isConnected || flag._tippy) return;
+		tippy(flag, {
+			content: content.innerHTML,
+			allowHTML: true,
+			theme: 'f7-style'
+		});
+	});
+});
+
+// ----------- back and scroll events ----------------- //
+
+function restoreCurrentScroll() {
+	if (currentScroll > 0) {
+		$$(mainView.activePage.container).find('.page-content').scrollTop(currentScroll);
+		currentScroll = 0;
+	}
+}
+
+function restoreWorkshopSearch(pageContainer) {
+	var workshopPage = $$(pageContainer);
+	var searchbarElement = workshopPage.find('.searchbar')[0];
+	var savedSearch = localStorage.getItem("last_ws_search");
+
+	if (searchbarElement && searchbarElement.f7Searchbar) {
+		// Keep the auto-created searchbar scoped to the refreshed Workshop page.
+		searchbarElement.f7Searchbar.searchList = workshopPage.find('.list-block-search');
+
+		if (savedSearch != "" && savedSearch != null) {
+			searchbarElement.f7Searchbar.search(savedSearch);
+		}
+	}
+}
+
+function restoreFleaState(pageContainer) {
+	var fleaPage = $$(pageContainer);
+	var searchbarElement = fleaPage.find('.searchbar')[0];
+	var savedSearch = localStorage.getItem('last_flea_search');
+	var savedScroll = parseInt(sessionStorage.getItem('flea_scroll_after_refresh'), 10);
+
+	if (searchbarElement && searchbarElement.f7Searchbar) {
+		searchbarElement.f7Searchbar.searchList = fleaPage.find('.list-block-search');
+		if (savedSearch) {
+			searchbarElement.f7Searchbar.search(savedSearch);
+		}
+	}
+
+	if (!isNaN(savedScroll)) {
+		fleaPage.find('.page-content').scrollTop(savedScroll);
+		sessionStorage.removeItem('flea_scroll_after_refresh');
+		currentScroll = 0;
+	}
+}
+
+function restoreMarketSearch(pageContainer) {
+	var marketPage = $$(pageContainer);
+	var searchbarElement = marketPage.find('.searchbar')[0];
+	var savedSearch = localStorage.getItem('last_mk_search');
+
+	if (searchbarElement && searchbarElement.f7Searchbar) {
+		searchbarElement.f7Searchbar.searchList = marketPage.find('.list-block-search');
+		if (savedSearch) {
+			searchbarElement.f7Searchbar.search(savedSearch);
+		}
+	}
+}
+
+function restoreListSearch(pageContainer, storageKey) {
+	var page = $$(pageContainer);
+	var searchbarElement = page.find('.searchbar')[0];
+	var savedSearch = localStorage.getItem(storageKey);
+
+	if (searchbarElement && searchbarElement.f7Searchbar) {
+		searchbarElement.f7Searchbar.searchList = page.find('.list-block-search');
+		if (savedSearch) {
+			searchbarElement.f7Searchbar.search(savedSearch);
+		}
+	}
+}
+
+function restoreLocksmithSearch(pageContainer) {
+	var locksmithPage = $$(pageContainer);
+	var searchbarElement = locksmithPage.find('.searchbar')[0];
+	var savedSearch = localStorage.getItem('last_locksmith_search');
+
+	if (searchbarElement && searchbarElement.f7Searchbar) {
+		searchbarElement.f7Searchbar.searchList = locksmithPage.find('.list-block-search');
+		if (savedSearch) {
+			searchbarElement.f7Searchbar.search(savedSearch);
+		}
+	}
+}
+
+function restoreMailboxSearch(pageContainer) {
+	var mailboxPage = $$(pageContainer);
+	var searchbarElement = mailboxPage.find('.searchbarmb')[0];
+	var mailboxToId = $(pageContainer).find('#mb_to_id').val();
+	var savedSearch = localStorage.getItem('last_mb_search_' + mailboxToId);
+
+	if (searchbarElement && searchbarElement.f7Searchbar) {
+		searchbarElement.f7Searchbar.searchList = mailboxPage.find('.list-block-search');
+		if (savedSearch) {
+			searchbarElement.f7Searchbar.search(savedSearch);
+		}
+	}
+}
+
+function restoreMasterySearch(pageContainer) {
+	var masteryPage = $$(pageContainer);
+	var searchbarElement = masteryPage.find('.searchbar')[0];
+	var savedSearch = localStorage.getItem('last_mastery_search');
+
+	if (searchbarElement && searchbarElement.f7Searchbar) {
+		searchbarElement.f7Searchbar.searchList = masteryPage.find('.list-block-search');
+		if (savedSearch) {
+			searchbarElement.f7Searchbar.search(savedSearch);
+		}
+	}
+}
+
+function initAchievementFilters(pageContainer) {
+	var searchbar = pageContainer.querySelector('.searchbar');
+	var toggle = pageContainer.querySelector('#hide-completed-achievements');
+	var rows = pageContainer.querySelectorAll('#achievement-list li[data-completed]');
+	var empty = pageContainer.querySelector('.achievement-not-found');
+	var count = pageContainer.querySelector('.achievement-result-count');
+	var toggleReset = pageContainer.querySelector('.achievement-toggle-reset');
+
+	// Keep Framework7's existing text search scoped to this page, including on refresh.
+	searchbar.f7Searchbar.searchList = $$(pageContainer).find('.list-block-search');
+
+	function applyFilters() {
+		toggleReset.style.display = toggle.checked ? '' : 'none';
+		var visible = 0;
+		for (var i = 0; i < rows.length; i++) {
+			var hide = toggle.checked && rows[i].getAttribute('data-completed') === '1';
+			rows[i].style.display = hide ? 'none' : '';
+			if (!hide && !rows[i].classList.contains('hidden-by-searchbar')) visible++;
+		}
+		count.textContent = 'Showing ' + visible + ' of ' + rows.length + ' achievements';
+		empty.style.display = visible === 0 ? '' : 'none';
+	}
+
+	toggle.addEventListener('change', applyFilters);
+	$$(searchbar).on('search', applyFilters);
+	$$(pageContainer).find('.achievement-show-all').on('click', function (event) {
+		event.preventDefault();
+		toggle.checked = false;
+		searchbar.f7Searchbar.disable();
+		applyFilters();
+	});
+	applyFilters();
+}
+
+function restoreSupplyState(pageContainer) {
+	var supplyPage = $$(pageContainer);
+	var supplyPageElement = $(pageContainer);
+	var searchbarElement = supplyPage.find('.searchbar')[0];
+	var savedSearch = localStorage.getItem("last_supply_search");
+	var hideUnlocked = localStorage.getItem("hide_unlocked_supply_perks") === "1";
+	var savedScroll = parseInt(sessionStorage.getItem("supply_scroll_after_refresh"), 10);
+
+	if (searchbarElement && searchbarElement.f7Searchbar) {
+		// Keep the auto-created searchbar scoped to the refreshed Farm Supply page.
+		searchbarElement.f7Searchbar.searchList = supplyPage.find('.list-block-search');
+
+		if (savedSearch != "" && savedSearch != null) {
+			searchbarElement.f7Searchbar.search(savedSearch);
+		}
+	}
+
+	supplyPageElement.find('#hupchk').prop('checked', hideUnlocked);
+	if (hideUnlocked) {
+		supplyPageElement.find('.perk-li').each(function () {
+			$(this).toggleClass(
+				'hidden-by-unlocked-filter',
+				$(this).html().indexOf("available") === -1
+			);
+		});
+		supplyPageElement.find('.perk-title').hide();
+		supplyPageElement.find('.availperks').show();
+	}
+
+	if (!isNaN(savedScroll)) {
+		supplyPage.find('.page-content').scrollTop(savedScroll);
+		sessionStorage.removeItem("supply_scroll_after_refresh");
+		currentScroll = 0;
+	}
+}
+
+// event for new refresh page to set its new scroll
+$$(mainView.container).on(
+	'page:init',
+	function (e) {
+		if (mainView.activePage.name == 'workshop') {
+			restoreWorkshopSearch(mainView.activePage.container);
+		}
+		if (mainView.activePage.name == 'flea') {
+			restoreFleaState(mainView.activePage.container);
+		}
+		if (mainView.activePage.name == 'market') {
+			restoreMarketSearch(mainView.activePage.container);
+		}
+		if (mainView.activePage.name == 'inventory') {
+			restoreListSearch(mainView.activePage.container, 'last_inventory_search');
+		}
+		if (mainView.activePage.name == 'sentmessages') {
+			restoreListSearch(mainView.activePage.container, 'last_sent_messages_search');
+		}
+		if (mainView.activePage.name == 'locksmith') {
+			restoreLocksmithSearch(mainView.activePage.container);
+		}
+		if (mainView.activePage.name == 'mailbox') {
+			restoreMailboxSearch(mainView.activePage.container);
+		}
+		if (mainView.activePage.name == 'mastery') {
+			restoreMasterySearch(mainView.activePage.container);
+		}
+		if (mainView.activePage.name == 'supply') {
+			restoreSupplyState(mainView.activePage.container);
+		}
+		restoreCurrentScroll();
+	}
+);
+
+function mainTryRefresh(targetPage) {
+	var tries = 0;
+	  //console.log("trying refresh...");
+	  function check() {
+		if (targetPage && mainView.activePage.container !== targetPage) return;
+		//console.log("try "+tries);
+
+		// can we refresh?
+		if (mainView.allowPageChange) {
+		  currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+		  mainView.router.refreshPage();
+		  return;
+		}
+
+		tries++;
+		//console.log(tries);
+
+		if (tries >= 100) {
+		  // fallback
+		  currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+		  mainView.router.refreshPage();
+		  return;
+		}
+		setTimeout(check, 100);
+	  }
+
+	  check();
+}
+
+// Only a cached Home from before the rename needs a refresh.
+myApp.onPageAfterAnimation('index-1', function (page) {
+	if (!page.container.dataset.usernameStale) return;
+	delete page.container.dataset.usernameStale;
+	mainTryRefresh();
+});
+
+myApp.onPageAfterBack(
+	'item',
+	function () {
+		var returnedPage = mainView.activePage.container;
+		// Wait for the result instead of reloading old quantities.
+		if (window.itemQuickCraftPending && itemQuickCraftPending.previousPage === returnedPage) return;
+		if (window.itemQuickOpenPending && itemQuickOpenPending.previousPage === returnedPage) return;
+		if (returnedPage.dataset.quickCraftStale || returnedPage.dataset.quickOpenStale) {
+			delete returnedPage.dataset.quickCraftStale;
+			delete returnedPage.dataset.quickOpenStale;
+			// Let Framework7 finish updating its history before refreshing.
+			setTimeout(function () { mainTryRefresh(returnedPage); }, 0);
+		} else if (mainView.activePage.name !== 'locksmith') {
+			setTimeout(function () { mainTryRefresh(returnedPage); }, 600);
+		}
+	}
+)
+
+myApp.onPageAfterBack(
+	'story',
+	function (page) {
+		var id = $("#storyid").html();
+		setTimeout(
+			function () {
+				mainView.router.reloadPage("storylaunch.php?id=" + id);
+				},
+			500
+		);
+	}
+)
+
+myApp.onPageAfterBack(
+	'mailbox',
+	function (page) {
+		var returnedPage = mainView.activePage.container;
+		var sent = returnedPage.dataset.mailboxSent;
+		delete returnedPage.dataset.mailboxSent;
+		setTimeout(function () { mainTryRefresh(returnedPage); }, sent ? 0 : 350);
+	}
+);
+
+myApp.onPageAfterBack(
+	'crack',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'cardshop',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'temple',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'quests',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			600
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'quest',
+	function (page) {
+		var returnedPage = mainView.activePage.container;
+		if (returnedPage.dataset.questCollect === 'pending') {
+			returnedPage.dataset.questCollect = 'returned';
+			return;
+		}
+		if (returnedPage.dataset.questCollect === 'stale') {
+			delete returnedPage.dataset.questCollect;
+			setTimeout(function () { mainTryRefresh(returnedPage); }, 0);
+			return;
+		}
+
+		setTimeout(
+			function (page) {
+				currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				var page = $('.page-on-center').data("page");
+				console.log(page);
+				if (page != "questlog") {
+					mainTryRefresh();
+					//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+					//mainView.router.refreshPage();
+				}
+			},
+			600
+		);
+	}
+)
+
+myApp.onPageAfterBack(
+	'postoffice',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'coop',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'duckpond',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'beekeeping',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'namehive',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'pasture',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'pigpen',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'storehouse',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'farmhouse',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'pen',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'cellar',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'hab',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'orchard',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'troutfarm',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'vineyard',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'sawmill',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'sugarmill',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'roombasnest',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'ironworks',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'steelworks',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'hayfield',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'quarry',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'flourmill',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'feedmill',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'bank',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'pets',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'pet',
+	function () {
+		var returnedPage = mainView.activePage.container;
+		var action = returnedPage.petCollectAction;
+		delete returnedPage.petCollectAction;
+		if (action && action.pending) {
+			action.returned = true;
+			return;
+		}
+		setTimeout(function () { mainTryRefresh(returnedPage); }, action ? 0 : 350);
+	}
+);
+
+myApp.onPageAfterBack(
+	'petinfo',
+	function (page) {
+		setTimeout(
+			function () {
+				if (mainView.activePage && mainView.activePage.name == 'pet') {
+					mainTryRefresh();
+				}
+			},
+			350
+		);
+	}
+);
+
+function goToAnimalsTab() {
+    var userid = $("#logged_in_userid").html();
+    myApp.showTab('#tab4'+userid);
+}
+
+myApp.onPageAfterBack(
+	'namechicken',
+	function (page) {
+		setTimeout(
+			function () {
+				//<!-- if(mainView.activePage.name == 'profile'){
+				//	goToAnimalsTab();
+				//}else{ -->
+					mainTryRefresh();
+					//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+					//mainView.router.refreshPage();
+				//<!-- } -->
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'nameduck',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'namepig',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'namecow',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'namepet',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'nameraptor',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'rfc',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'expedition',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'charter',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'daily',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'perks',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'mastery',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'npclevels',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'store',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'soap',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+// Charters and Expeditions share the same completion request.
+function trackCharterReturn(detail, request) {
+    var list = $(detail).prevAll('.page-on-left:not(.cached)').first()[0];
+    if (!list || detail.dataset.page !== 'view' + list.dataset.page) return;
+
+    var action = { pending: true };
+    list.charterCollection = action;
+    request.always(function (data) {
+        action.pending = false;
+        if (action.returned) {
+            // The player went back first. Recheck even if the response was lost.
+            mainTryRefresh(list);
+        } else if (data !== 'success' && list.charterCollection === action) {
+            delete list.charterCollection;
+        }
+    });
+}
+
+function refreshCharterListAfterBack() {
+    var list = mainView.activePage.container;
+    var action = list.charterCollection;
+    delete list.charterCollection;
+    if (action && action.pending) {
+        action.returned = true;
+        return;
+    }
+    setTimeout(function () { mainTryRefresh(list); }, action ? 0 : 350);
+}
+
+myApp.onPageAfterBack('viewcharter', refreshCharterListAfterBack);
+myApp.onPageAfterBack('viewexpedition', refreshCharterListAfterBack);
+
+myApp.onPageAfterBack(
+	'well',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'mbshop',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'mining',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'kitchen',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'oven',
+	function () {
+		var returnedPage = mainView.activePage.container;
+		var changed = returnedPage.dataset.ovenSummaryStale;
+		delete returnedPage.dataset.ovenSummaryStale;
+		// Let Framework7 finish Back before refreshing the updated oven summary.
+		setTimeout(function () { mainTryRefresh(returnedPage); }, changed ? 0 : 350);
+	}
+);
+
+myApp.onPageAfterBack(
+	'cookbook',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'changebait',
+	function () {
+		var returnedPage = mainView.activePage.container;
+		if (returnedPage.dataset.baitChange === 'pending') {
+			returnedPage.dataset.baitChange = 'returned';
+			return;
+		}
+		var delay = returnedPage.dataset.baitChange === 'stale' ? 0 : 350;
+		delete returnedPage.dataset.baitChange;
+		setTimeout(function () { mainTryRefresh(returnedPage); }, delay);
+	}
+);
+
+myApp.onPageAfterBack(
+	'wiki',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'area',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'templeitem',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'rewards',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'Edit-Event',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'Add-Event',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'flea',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'supply',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			400
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'grapejuicevat',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'location',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'locksmith',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'Borgen-s-Treasure-Hut',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'settings_password',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'message',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'progress',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'spin',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'market',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'memory',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'comm',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'emblemshop',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);
+
+myApp.onPageAfterBack(
+	'allpetitems',
+	function (page) {
+		setTimeout(
+			function () {
+				mainTryRefresh();
+				//currentScroll = $$(mainView.activePage.container).find('.page-content').scrollTop();
+				//mainView.router.refreshPage();
+			},
+			350
+		);
+	}
+);

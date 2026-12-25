@@ -36,6 +36,10 @@ public record PlantSeedsTask(CropDefinition crop, int plots) implements Task<Pla
             throw TaskFailureException.of(TaskError.Code.INVALID_RESPONSE, "Invalid seed planting response");
         }
 
+        if (crop.plantingId() != null && !crop.plantingId().equals(matcher.group(1))) {
+            throw TaskFailureException.of(TaskError.Code.INVALID_RESPONSE, "Unexpected planting identifier");
+        }
+
         try {
             long readyAfterSeconds = Long.parseLong(matcher.group(2));
             return new PlantingResult(plots, readyAfterSeconds);

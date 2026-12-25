@@ -1,6 +1,7 @@
 package org.example.items;
 
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.function.Function;
@@ -9,10 +10,12 @@ import java.util.stream.Collectors;
 @Service
 public class ItemCatalogStore {
     private final ItemRepository repository;
+    private final ApplicationEventPublisher events;
 
-    public ItemCatalogStore(ItemRepository repository) { this.repository = repository; }
-
-    public record Counts(int found, int added, int updated) {}
+    public ItemCatalogStore(ItemRepository repository, ApplicationEventPublisher events) {
+        this.repository = repository;
+        this.events = events;
+    }
 
     @Transactional
     public Counts update(List<ItemPageParser.ParsedItem> parsed) {
@@ -32,12 +35,17 @@ public class ItemCatalogStore {
             }
         }
 
-        return new Counts(parsed.size(), added, updated);
+        var counts = new Counts(parsed.size(), added, updated);
+        events.publishEvent(counts);
+        return counts;
     }
 
     @Transactional
     public void saveImage(long itemId, String path) {
         var item = repository.findByItemId(itemId).orElseThrow();
         item.setImgSrc(path);
+    }
+
+    public record Counts(int found, int added, int updated) {
     }
 }

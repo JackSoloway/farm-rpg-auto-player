@@ -1,0 +1,34 @@
+cropItemId;cropName;cropMultiplier;seedItemId;seedName;purchasableSeed;plantingId;extraDropItemIds;sacrificingId;matchStatus
+11;Peppers;1;12;Pepper Seeds;true;;157|1273;;matched
+19;Carrot;1;20;Carrot Seeds;true;;159|147;;matched
+27;Peas;1;28;Pea Seeds;true;;161|706;;matched
+1276;Sugar Cane;1;1307;Sugar Cane Seeds;true;;;;matched
+29;Cucumber;1;30;Cucumber Seeds;true;;189|152;;matched
+13;Eggplant;1;14;Eggplant Seeds;true;;262|230;;matched
+31;Radish;1;32;Radish Seeds;true;;153|1171;;matched
+33;Onion;1;34;Onion Seeds;true;;;;matched
+46;Hops;1;47;Hops Seeds;true;;226|1347;;matched
+48;Potato;1;49;Potato Seeds;true;;658|565|1462;;matched
+15;Tomato;1;16;Tomato Seeds;true;;297|965|1515;;matched
+50;Leek;1;51;Leek Seeds;true;;156;;matched
+59;Watermelon;1;60;Watermelon Seeds;true;;253|803;;matched
+65;Corn;1;64;Corn Seeds;true;;221|375|361|966|1461|1640;;matched
+67;Cabbage;1;66;Cabbage Seeds;true;;707;;matched
+409;Pine Tree;1;410;Pine Seeds;true;;289|708;;matched
+409;Pine Tree;10;1570;Mega Pine Seeds;false;;;;matched
+69;Pumpkin;1;68;Pumpkin Seeds;true;;355;;matched
+71;Wheat;1;70;Wheat Seeds;true;;;;matched
+43;Mushroom;10;395;Mushroom Spores;true;;;;matched
+256;Broccoli;1;257;Broccoli Seeds;true;;;;matched
+254;Cotton;1;255;Cotton Seeds;true;;1343|1344;;matched
+254;Cotton;10;741;Mega Cotton Seeds;false;;;;matched
+373;Sunflower;1;374;Sunflower Seeds;true;;;;matched
+450;Beet;1;449;Beet Seeds;true;;;;matched
+630;Rice;1;631;Rice Seeds;true;;;;matched
+373;Sunflower;10;589;Mega Sunflower Seeds;false;;;;matched
+450;Beet;10;588;Mega Beet Seeds;false;;;;matched
+157;Gold Peppers;1;158;Gold Pepper Seeds;false;;;;matched
+159;Gold Carrot;1;160;Gold Carrot Seeds;false;;;;matched
+161;Gold Peas;1;162;Gold Pea Seeds;false;;;;matched
+189;Gold Cucumber;1;190;Gold Cucumber Seeds;false;;;;matched
+262;Gold Eggplant;1;352;Gold Eggplant Seeds;false;;;;matched

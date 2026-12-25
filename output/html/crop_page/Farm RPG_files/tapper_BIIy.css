@@ -1,0 +1,128 @@
+.tapper-game { text-align: center; max-width: 620px; margin: 0 auto; }
+.minigame { max-width: 620px; margin: 0 auto; }
+.tapper-game, .tapper-game * { -webkit-user-select: none; user-select: none; }
+.tapper-game [hidden] { display: none !important; }
+.tapper-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; font-variant-numeric: tabular-nums; }
+.tapper-stats > div { min-width: 0; padding: 10px 4px; background: rgba(127, 127, 127, .08); border-radius: 8px; }
+.tapper-stats span { display: block; font-size: 12px; opacity: .8; margin-bottom: 3px; }
+.tapper-stats strong { display: block; font-size: 20px; overflow-wrap: anywhere; }
+.tapper-progress-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.tapper-progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 8px; overflow: hidden; appearance: none; -webkit-appearance: none; background: rgba(127, 127, 127, .18); accent-color: #277e91; }
+.tapper-progress::-webkit-progress-bar { background: rgba(127, 127, 127, .18); border-radius: 8px; }
+.tapper-progress::-webkit-progress-value { background: #277e91; border-radius: 8px; }
+.tapper-progress::-moz-progress-bar { background: #277e91; border-radius: 8px; }
+.tapper-power-progress { accent-color: #9066b8; }
+.tapper-power-progress::-webkit-progress-value { background: #9066b8; }
+.tapper-power-progress::-moz-progress-bar { background: #9066b8; }
+.tapper-stage { position: relative; height: 160px; display: flex; align-items: center; justify-content: center; padding-top: 16px; box-sizing: border-box; }
+.tapper-button { width: 100%; height: 88px; box-sizing: border-box; padding: 12px; border: 0; border-radius: 10px; background: #176b82; color: white; font: inherit; font-size: 25px; line-height: 1.15; font-weight: bold; cursor: pointer; touch-action: manipulation; transition: background-color .3s, width 1s, border-radius 1s, transform 1s, font-size 1s; }
+.tapper-game button:focus-visible, .tapper-game summary:focus-visible { outline: 3px solid #b28b22; outline-offset: 4px; }
+.tapper-button:disabled { cursor: default; opacity: .8; }
+.tapper-result { min-height: 32px; margin: 0 0 8px; font-size: 13px; }
+.tapper-event { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 12px; margin: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 8px; font-size: 13px; font-weight: bold; }
+.tapper-event[data-event="double"] { background: #fff0be; color: #624600; border-color: #b28b22; }
+.tapper-event[data-event="break"] { background: #e7f2f6; color: #245064; border-color: #6f9aac; }
+.tapper-event[data-event="dont"] { background: #ffe8e9; color: #8c2029; border-color: #bc5760; }
+.tapper-console { display: flex; align-items: center; justify-content: center; min-height: 64px; margin: 0; font-size: 14px; font-style: italic; }
+.tapper-small { font-size: 12px; opacity: .8; line-height: 1.6; }
+.tapper-story { display: flex; align-items: center; justify-content: center; min-height: 72px; font-style: italic; }
+.tapper-power-mood { font-size: 12px; opacity: .8; }
+.tapper-vortex-stats { margin-top: 16px; }
+.tapper-vortex-stats > div { background: rgba(144, 102, 184, .10); }
+.tapper-dialogue { margin: 20px 0 16px; padding: 16px; border: 1px solid rgba(127, 127, 127, .25); border-radius: 10px; }
+.tapper-game .tapper-dialogue-button { color: inherit; background: rgba(144, 102, 184, .08); border-color: rgba(144, 102, 184, .5); }
+.tapper-dialogue .tapper-small { margin: 8px 0 0; }
+.tapper-dialogue .tapper-story { min-height: 52px; margin: 12px 0 0; font-size: 13px; }
+.tapper-shop-balance { text-align: left; font-size: 14px; }
+.tapper-generators { display: grid; gap: 10px; text-align: left; }
+.tapper-generator { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px; border: 1px solid rgba(127, 127, 127, .3); border-radius: 10px; }
+.tapper-generator-icon { font-size: 26px; }
+.tapper-generator-info > strong { display: block; font-size: 14px; }
+.tapper-generator-info > span { display: block; margin-top: 4px; font-size: 12px; opacity: .8; }
+.tapper-game .button { height: auto; min-height: 36px; padding: 4px 12px; white-space: normal; line-height: 1.5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font: inherit; font-size: 13px; touch-action: manipulation; }
+.tapper-game .button:disabled { opacity: .45; cursor: default; }
+.minigame .button:not(.tapper-void-entry) { display: inline-flex; align-items: center; justify-content: center; height: auto; min-height: 44px; padding: 8px 12px; border: 1px solid rgba(127,127,127,.45); border-radius: 5px; background: rgba(127,127,127,.04); color: inherit; font: inherit; font-size: 13px; line-height: 1.5; white-space: normal; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.minigame .button:disabled { opacity: .45; cursor: default; }
+.tapper-game .tapper-void-entry { gap: 12px; min-height: 56px; padding: 10px 24px; border: 1px solid #a78bfa; border-radius: 14px; color: #fff; background: linear-gradient(125deg, #201332, #42205d, #201332); font-size: 16px; font-weight: bold; box-shadow: 0 0 14px rgba(139, 92, 246, .35), inset 0 0 16px rgba(167, 139, 250, .12); animation: tapper-void-glow 4s ease-in-out infinite; }
+.tapper-game .tapper-void-entry:hover { border-color: #e9d5ff; background: linear-gradient(125deg, #2b1943, #542877, #2b1943); }
+.tapper-void-portal { position: relative; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; background: conic-gradient(from 0deg, #28113f, #a78bfa, #ede9fe, #7541b1, #28113f); box-shadow: 0 0 12px rgba(192, 132, 252, .65); animation: tapper-void-spin 4s linear infinite; pointer-events: none; }
+.tapper-void-portal::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: conic-gradient(from 120deg, #10091e, #7c3aed, #e9d5ff, #10091e); animation: tapper-void-spin 3s linear infinite reverse; }
+.tapper-void-portal::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: #10091e; box-shadow: inset 0 0 4px #7c3aed; }
+@keyframes tapper-void-spin { to { transform: rotate(360deg); } }
+@keyframes tapper-void-glow { 50% { box-shadow: 0 0 24px rgba(139, 92, 246, .55), inset 0 0 18px rgba(167, 139, 250, .22); } }
+.tapper-generator .button { min-width: 84px; }
+.tapper-reward { margin-top: 25px; padding: 16px; border: 2px solid #b28b22; border-radius: 10px; }
+.tapper-reward strong { font-size: 26px; }
+.tapper-game .tapper-reward strong { -webkit-user-select: text; user-select: text; }
+.tapper-hat { position: absolute; z-index: 1; top: 16px; left: 50%; transform: translateX(-50%) rotate(-12deg); font-size: 44px; line-height: 1; pointer-events: none; }
+.tapper-panel { text-align: left; border: 1px solid rgba(127, 127, 127, .25); border-radius: 12px; background: rgba(127, 127, 127, .04); overflow: hidden; }
+.tapper-panel summary { display: flex; align-items: center; gap: 10px; padding: 14px; cursor: pointer; list-style: none; min-height: 48px; box-sizing: border-box; }
+.tapper-panel summary::-webkit-details-marker { display: none; }
+.tapper-panel summary::marker { content: ''; }
+.tapper-panel summary::before { content: none; display: none; }
+.tapper-panel summary::after { content: ''; flex: 0 0 6px; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin: 0 3px 4px 6px; opacity: .55; }
+.tapper-panel[open] summary::after { transform: rotate(225deg); margin-bottom: -3px; }
+.tapper-panel summary:hover { background: rgba(127, 127, 127, .07); }
+.tapper-panel-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 36px; height: 36px; border-radius: 10px; background: rgba(178, 139, 34, .13); font-size: 22px; }
+.tapper-panel-heading { flex: 1; min-width: 0; }
+.tapper-panel-heading strong { display: block; font-size: 14px; line-height: 1.4; }
+.tapper-panel-heading > span { display: block; margin-top: 3px; font-size: 11px; line-height: 1.5; opacity: .75; }
+.tapper-panel-count { flex-shrink: 0; padding: 4px 7px; border-radius: 20px; background: rgba(178, 139, 34, .13); font-size: 11px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.tapper-panel-body { padding: 0 14px 14px; }
+.tapper-trophies { margin: 8px 0 16px; }
+.tapper-latest { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid #b28b22; background: rgba(178, 139, 34, .07); font-size: 12px; line-height: 1.6; }
+.tapper-trophy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.tapper-trophy-grid li { padding: 12px; border: 1px solid rgba(178, 139, 34, .25); border-radius: 8px; background: rgba(178, 139, 34, .05); }
+.tapper-trophy-grid strong { display: block; font-size: 12px; line-height: 1.5; }
+.tapper-trophy-grid li span { display: block; margin-top: 5px; font-size: 11px; opacity: .75; }
+.tapper-next-trophy { margin: 12px 0 0; font-size: 12px; line-height: 1.6; opacity: .8; }
+.tapper-trophy-stats { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid rgba(127,127,127,.18); font-size: 11px; line-height: 1.6; opacity: .75; }
+.tapper-footer { margin-top: 24px; }
+.tapper-about .tapper-panel-icon { background: rgba(39, 126, 145, .12); }
+.tapper-about-row { display: flex; gap: 12px; padding: 13px 0; border-top: 1px solid rgba(127, 127, 127, .18); }
+.tapper-about-row > span { flex: 0 0 24px; font-size: 20px; text-align: center; }
+.tapper-about-row strong { display: block; font-size: 13px; line-height: 1.5; }
+.tapper-about-row p { margin: 4px 0 0; font-size: 12px; line-height: 1.65; opacity: .8; }
+.tapper-reset-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 3px; padding-top: 14px; border-top: 1px solid rgba(127, 127, 127, .18); font-size: 12px; }
+.tapper-reset-row small { display: block; margin-top: 4px; font-size: 11px; opacity: .75; }
+.minigame .tapper-panel summary::before { content: none; display: none; }
+.minigame .tapper-about .tapper-panel-body { line-height: 1.65; }
+.minigame .tapper-reset-row > span { flex: 1; min-width: 0; }
+.minigame .tapper-about .button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: auto; height: auto; min-height: 40px; padding: 6px 12px; border: 1px solid rgba(127,127,127,.45); border-radius: 5px; background: rgba(127,127,127,.04); color: inherit; font: inherit; font-size: 13px; line-height: 1.5; }
+.tapper-credit { display: block; margin: 16px 0 2px; font-size: 11px; opacity: .7; }
+@media (max-width: 480px) { .tapper-trophy-grid { grid-template-columns: minmax(0, 1fr); } }
+.tapper-celebrate { animation: tapper-glow .65s ease-out; }
+.tapper-hat-tip { animation: tapper-hat-tip .65s ease-in-out; }
+.tapper-level-burst { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
+.tapper-level-up { animation: tapper-level-fade 1s ease-out; }
+.tapper-level-burst b { position: absolute; top: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 12px; border-radius: 20px; background: #fff0be; color: #624600; font-size: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.tapper-level-burst i { position: absolute; left: 50%; top: 55%; width: 7px; height: 12px; border-radius: 2px; background: #b28b22; }
+.tapper-level-up i { animation: tapper-confetti 1s ease-out both; }
+.tapper-level-burst i:nth-of-type(1) { --x: -130px; --y: -45px; background: #277e91; }
+.tapper-level-burst i:nth-of-type(2) { --x: -95px; --y: -75px; background: #c74e76; }
+.tapper-level-burst i:nth-of-type(3) { --x: -55px; --y: -65px; background: #9066b8; }
+.tapper-level-burst i:nth-of-type(4) { --x: -25px; --y: 50px; }
+.tapper-level-burst i:nth-of-type(5) { --x: 25px; --y: -85px; background: #c74e76; }
+.tapper-level-burst i:nth-of-type(6) { --x: 55px; --y: 50px; background: #277e91; }
+.tapper-level-burst i:nth-of-type(7) { --x: 95px; --y: -65px; }
+.tapper-level-burst i:nth-of-type(8) { --x: 125px; --y: -25px; background: #9066b8; }
+.tapper-level-burst i.tapper-corn { width: auto; height: auto; background: none; font-size: 24px; font-style: normal; line-height: 1; }
+@keyframes tapper-level-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tapper-confetti { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(300deg); opacity: 0; } }
+@keyframes tapper-glow { 50% { box-shadow: 0 0 0 6px rgba(178, 139, 34, .3); } }
+@keyframes tapper-hat-tip { 50% { transform: translateX(-50%) translateY(-8px) rotate(12deg); } }
+@media (max-width: 380px) {
+    .tapper-generator { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
+    .tapper-generator .button { grid-column: 2; justify-self: start; }
+    .tapper-stats strong { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tapper-button { transition: none; }
+    .tapper-celebrate, .tapper-hat-tip { animation: none; }
+    .tapper-game .tapper-void-entry, .tapper-void-portal, .tapper-void-portal::before { animation: none; }
+    .tapper-level-up i { display: none; animation: none; }
+    .tapper-level-up { animation: tapper-level-fade 1s linear; }
+}
+
+.tapper-leave-note { max-width: 320px; margin: 10px auto 16px; font-size: 12px; text-align: center; line-height: 1.5; opacity: .75; }
+.page[data-page="tapper"] [hidden] { display: none !important; }

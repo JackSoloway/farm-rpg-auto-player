@@ -46,7 +46,7 @@ class GameSessionAccessTest {
         assertEquals(777L, loaded.getFarmId());
         var client = new StubGameHttpClient(new GameHttpResult(200, "Peppers|60"));
         var context = new TaskContext(client, loaded, Duration.ZERO, Duration.ofSeconds(2));
-        new PlantSeedsTask(new CropDefinition(11, 12, "unused"), 2).execute(context).requireValue();
+        new PlantSeedsTask(new CropDefinition(11, 12, null), 2).execute(context).requireValue();
         assertEquals("id=777&go=plantall", client.requests().getFirst().uri().getQuery());
         assertEquals(cookie.getRawValue(), client.requests().getFirst().headers().firstValue("Cookie").orElseThrow());
         assertFalse(access.status("player").authenticated());

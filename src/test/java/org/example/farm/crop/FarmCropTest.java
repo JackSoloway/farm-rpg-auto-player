@@ -1,6 +1,7 @@
 package org.example.farm.crop;
 
 import jakarta.persistence.EntityManager;
+import org.example.farm.CropDefinition;
 import org.example.items.Item;
 import org.example.items.role.ItemRoleService;
 import org.hibernate.SessionFactory;
@@ -110,6 +111,15 @@ class FarmCropTest {
                 "insert into farm_crop_extra_drops (item_ref_id, seed_id) values (?, ?)", drop.getId(), seed.getId()));
         assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
                 "insert into farm_crops (item_ref_id) values (-1)"));
+    }
+
+    @Test
+    void rejectsNonPositiveMultiplierBeforeAttachingSeed() {
+        var crop = new FarmCrop(item(101));
+        var seed = item(201);
+        assertThrows(IllegalArgumentException.class, () -> new FarmCropSeed(seed, crop, null, 0, true));
+        assertThrows(IllegalArgumentException.class, () -> new CropDefinition(101, 201, null, -1, false));
+        assertTrue(crop.getSeeds().isEmpty());
     }
 
     @Test

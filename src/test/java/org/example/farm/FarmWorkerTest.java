@@ -68,6 +68,32 @@ class FarmWorkerTest {
     }
 
     @Test
+    void unavailablePurchaseStopsBeforeSelectionWhenSeedsAreMissing() {
+        var crop = new CropDefinition(10, 20, null, 1, false);
+
+        for (long stock : List.of(0L, 3L)) {
+            game.calls.clear();
+            game.seeds = stock;
+            var worker = new FarmWorker(crop, new FarmGoal.GrowAmount(1), context,
+                    new FarmSettings(Duration.ofSeconds(7)), null);
+            assertEquals(TaskError.Code.INSUFFICIENT_SEEDS, worker.run().error().code());
+            assertEquals(List.of("limit", "stock", "seeds", "farm"), game.calls);
+        }
+    }
+
+    @Test
+    void plantsNonPurchasableSeedsAndCountsOnlyActualHarvestBeforeRunningOut() {
+        game.seeds = 4;
+        var crop = new CropDefinition(10, 20, null, 10, false);
+        var worker = new FarmWorker(crop, new FarmGoal.GrowAmount(3), context,
+                new FarmSettings(Duration.ofSeconds(7)), null);
+        assertEquals(TaskError.Code.INSUFFICIENT_SEEDS, worker.run().error().code());
+        assertEquals(2, worker.collected());
+        assertEquals(List.of("limit", "stock", "seeds", "farm", "set", "plant:4", "harvest",
+                "limit", "stock", "seeds", "farm"), game.calls);
+    }
+
+    @Test
     void enoughSeedsSkipsPurchaseButStillSetsSeedsBeforePlanting() {
         game.seeds = 20;
         assertEquals(Worker.State.COMPLETED, worker(new FarmGoal.ReachStock(2)).run().state());

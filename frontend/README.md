@@ -1,5 +1,7 @@
 # Frontend
 
+[Карта проекта](../docs/README.md) · [Компоненты, состояние и API](../docs/frontend/README.md)
+
 Интерфейс Farm RPG. В разработке страница открывается отдельно от Spring: запросы на `/auth`, `/gameAuth` и `/api` Vite пересылает на `http://localhost:8080`.
 
 Сборка на Vite 6, потому что сейчас установлен Node.js 20.17. Vite 8 требует Node.js 20.19 или новее.

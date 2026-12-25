@@ -40,6 +40,20 @@ build/
 
 ### Docs ###
 /docs/*
+!/docs/README.md
+!/docs/api.md
+!/docs/backend/
+!/docs/frontend/
+/docs/backend/**
+/docs/frontend/**
+!/docs/backend/**/
+!/docs/frontend/**/
+!/docs/backend/**/*.md
+!/docs/frontend/**/*.md
+!/docs/tests/
+/docs/tests/**
+!/docs/tests/**/
+!/docs/tests/**/*.md
 !/docs/plans/
 !/docs/architecture/
 /docs/plans/*
@@ -52,6 +66,11 @@ build/
 
 ### Database ###
 data/
+!/data/
+/data/*
+!/data/farm/
+/data/farm/*
+!/data/farm/crops.csv
 
 ### Local game checks ###
 /buy-seeds-check.local.properties

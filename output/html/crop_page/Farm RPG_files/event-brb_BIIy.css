@@ -1,0 +1,137 @@
+.event-brb-row-no-bottom-margin {
+    margin-bottom: 0px;
+}
+
+.event-brb-text-large-bold {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.event-brb-text-small {
+    font-size: 11px;
+}
+
+.event-brb-selected-shield {
+    border: 2px solid teal;
+    border-radius: 10px;
+}
+
+.event-brb-attack-border {
+    border-radius: 10px;
+    border: 1px solid yellow;
+}
+
+.event-brb-attack {
+    cursor: pointer;
+}
+
+.event-shield-select {
+    cursor: pointer;
+}
+
+.event-full-tokens {
+    color: red;
+}
+
+.event-brb-title {
+    margin-top: 12px !important;
+}
+
+.event-brb-bulk-attacks {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 5px;
+}
+
+.event-brb-bulk-attack {
+    border: 1px solid #999;
+    border-radius: 4px;
+    color: teal;
+    display: block;
+    font-size: 11px;
+    line-height: 1.2;
+    padding: 3px 2px;
+}
+
+.layout-dark .event-brb-bulk-attack {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #aaa;
+    color: lightgreen;
+}
+
+.event-brb-bulk-note {
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.event-brb-attack-results {
+    font-size: 12px;
+    line-height: 1.35;
+    max-height: 60vh;
+    overflow-y: auto;
+    text-align: left;
+}
+
+.event-brb-bulk-results-title {
+    border-bottom: 1px solid #bbb;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+    padding-bottom: 5px;
+    text-align: center;
+}
+
+.event-brb-bulk-results-grid {
+    display: grid;
+    gap: 5px;
+    grid-template-columns: 1fr 1fr;
+}
+
+.event-brb-bulk-results-stat {
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    padding: 5px 4px;
+    text-align: center;
+}
+
+.event-brb-bulk-results-stat span {
+    display: block;
+    font-size: 10px;
+    line-height: 1.1;
+}
+
+.event-brb-bulk-results-stat strong {
+    display: block;
+    font-size: 14px;
+    line-height: 1.2;
+    margin-top: 2px;
+}
+
+.event-brb-bulk-results-note {
+    border-top: 1px solid #bbb;
+    font-size: 11px;
+    margin-top: 8px;
+    padding-top: 6px;
+    text-align: center;
+}
+
+@media (max-width: 360px) {
+    .event-brb-attack-results {
+        font-size: 11px;
+        line-height: 1.3;
+        max-height: 55vh;
+    }
+
+    .event-brb-bulk-results-grid {
+        gap: 4px;
+    }
+
+    .event-brb-bulk-results-stat {
+        padding: 4px 2px;
+    }
+
+    .event-brb-bulk-results-stat strong {
+        font-size: 13px;
+    }
+}

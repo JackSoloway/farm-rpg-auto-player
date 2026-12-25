@@ -1,0 +1,137 @@
+/* Shared cards, stats, shop rows and panels come directly from tapper.css. */
+.corn-game { position: relative; }
+[data-page="cornrpg"] > .page-content > .card { margin: 0; }
+[data-page="cornrpg"] .corn-game { max-width: none; padding: 0; }
+.corn-game-body { max-width: 620px; margin: 0 auto; padding: 0 15px 15px; }
+.corn-game > .tapper-stats { position: -webkit-sticky; position: sticky; top: 0; z-index: 4; padding: 8px 15px; margin-bottom: 18px; box-sizing: border-box; background: #f3fafc; box-shadow: 0 4px 6px -5px rgba(0,0,0,.35); }
+.layout-dark .corn-game > .tapper-stats { background: #1c1d1f; }
+.corn-inline { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; }
+.corn-progress { accent-color: #b08b21; }
+.corn-progress::-webkit-progress-value { background: #b08b21; }
+.corn-progress::-moz-progress-bar { background: #b08b21; }
+.corn-nav { display: flex; gap: 8px; margin: 18px 0 16px; }
+.corn-nav .button { flex: 1; min-width: 0; gap: 6px; }
+.corn-game .corn-nav [aria-pressed="true"] { background: rgba(178,139,34,.14); border-color: #b28b22; color: inherit; font-weight: bold; }
+.corn-field-wrap { position: relative; }
+.corn-plots { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.corn-game .corn-plot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 84px; width: 100%; padding: 3px 6px; border: 1px solid rgba(127,127,127,.3); border-radius: 10px; background: rgba(127,127,127,.04); color: inherit; cursor: pointer; touch-action: manipulation; font: inherit; font-size: 12px; overflow: hidden; }
+.corn-plot img { width: 42px; height: 42px; flex-shrink: 0; object-fit: contain; pointer-events: none; margin: 4px auto 2px; }
+.corn-plot span { position: relative; display: block; }
+.corn-game .corn-plot.corn-empty { border-style: dashed; border-color: #b28b22; }
+.corn-plot .corn-plot-label { width: 100%; min-height: 18px; line-height: 18px; font-weight: bold; text-align: center; }
+.corn-plot .corn-plot-hint { display: flex; align-items: center; justify-content: center; width: 100%; height: 2.2em; flex-shrink: 0; line-height: 1.2; margin-top: 1px; font-size: 11px; text-align: center; opacity: .8; }
+.corn-plot .corn-plot-progress { position: absolute; bottom: 0; left: 0; height: 3px; background: #b28b22; }
+.corn-plot.corn-growing img { opacity: .65; animation: corn-sway 3s ease-in-out infinite; transform-origin: bottom center; }
+.corn-game .corn-plot.corn-ripe { background: rgba(178,139,34,.13); border-color: #b28b22; }
+.corn-plot.corn-ripe img { filter: drop-shadow(0 0 5px rgba(255,193,7,.8)) drop-shadow(0 0 10px rgba(255,214,64,.45)); animation: corn-ready 1.6s ease-in-out infinite; }
+.corn-field-actions, .corn-mill-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.corn-production { margin: 10px 0 0; }
+.corn-automation { margin: 6px 0 0; }
+.corn-game .corn-upgrade-preview, .corn-game .corn-upgrade-unlocked { font-weight: bold; opacity: 1; }
+.corn-reward { position: relative; overflow: hidden; }
+.corn-game .corn-reward-code { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 8px 16px; border: 2px solid #b28b22; border-radius: 8px; background: rgba(230,184,46,.14); font-size: 22px; overflow-wrap: anywhere; }
+.corn-overflow { display: flex; justify-content: center; align-items: end; height: 30px; margin-top: 4px; pointer-events: none; overflow: hidden; }
+.corn-overflow:empty { height: 0; }
+.corn-overflow img { width: 26px; height: 26px; object-fit: contain; margin: 0 -3px; transform: rotate(-15deg); }
+.corn-overflow img:nth-child(even) { transform: rotate(25deg); }
+.corn-result { display: flex; align-items: center; justify-content: center; margin: 12px 0 0; min-height: 40px; }
+.corn-jill-heading { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; }
+.corn-jill { position: relative; }
+.corn-game .corn-jill-heading > img { width: 60px; height: 60px; flex: 0 0 60px; object-fit: cover; box-sizing: border-box; border: 2px solid #e6b82e; border-radius: 50%; box-shadow: 0 0 0 1px #e6b82e; }
+.corn-jill-heading h3 { margin: 4px 0; font-size: 15px; }
+.corn-jill .tapper-story { min-height: 76px; font-size: 13px; }
+.corn-request-needs { display: grid; gap: 12px; margin: 14px 0 0; }
+.corn-chatter { font-size: 12px; min-height: 56px; }
+.corn-shop-icon { width: 30px; height: 36px; object-fit: contain; }
+.corn-game .button[data-corn-buy]:enabled, .corn-game .button[data-corn-action="deliver"]:enabled, .corn-game .button[data-corn-action="deliverbakery"]:enabled, .corn-game .button[data-corn-action="deliverfair"]:enabled, .corn-game .button[data-corn-action="deliverhoard"]:enabled { background: linear-gradient(135deg, #ffe477, #f3bd32); border-color: #c18a13; color: #382600; font-weight: bold; box-shadow: 0 2px 8px rgba(230,184,46,.35); }
+.corn-game .button[data-corn-buy]:enabled:hover, .corn-game .button[data-corn-action="deliver"]:enabled:hover, .corn-game .button[data-corn-action="deliverbakery"]:enabled:hover, .corn-game .button[data-corn-action="deliverfair"]:enabled:hover, .corn-game .button[data-corn-action="deliverhoard"]:enabled:hover { background: #ffe477; box-shadow: 0 2px 12px rgba(230,184,46,.55); }
+.corn-mill-art { width: 72px; height: 72px; object-fit: contain; }
+.corn-mill-card { margin-top: 0; }
+.corn-mill-card h3 { margin: 4px 0; }
+.corn-game .corn-auto { margin-top: 14px; }
+.corn-game .corn-auto[aria-pressed="true"] { background: rgba(178,139,34,.14); border-color: #b28b22; }
+.corn-monument { border: 1px solid rgba(178,139,34,.5); border-radius: 10px; margin-top: 16px; padding: 12px; }
+.corn-monument-art { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; max-width: 220px; margin: auto; }
+.corn-monument-art img { width: 34px; height: 40px; object-fit: contain; margin: -7px -3px; }
+.corn-effects { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.corn-particle { position: absolute; width: 30px; height: 36px; object-fit: contain; left: 50%; top: 50%; animation: corn-burst 1.25s ease-out both; pointer-events: none; }
+.corn-particle.corn-giant { width: 62px; height: 72px; }
+.corn-particle.corn-golden { filter: drop-shadow(0 0 6px #fbc901); }
+.corn-game button img { -webkit-user-drag: none; }
+.corn-game .corn-reward strong { -webkit-user-select: text; user-select: text; }
+@keyframes corn-sway { 50% { transform: rotate(5deg); } }
+@keyframes corn-ready { 50% { transform: translateY(-3px); } }
+@keyframes corn-burst { from { opacity: 1; transform: translate(-50%,-50%) scale(.6); } to { opacity: 0; transform: translate(var(--corn-x),var(--corn-y)) rotate(var(--corn-spin)) scale(1.1); } }
+@media (max-width: 380px) { .corn-plots { gap: 7px; } .corn-game .corn-plot { font-size: 11px; min-height: 84px; } .corn-nav .button { padding: 4px 6px; font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .corn-growing img, .corn-ripe img, .corn-particle { animation: none !important; } .corn-particle { display: none; } }
+
+.corn-bread-art { width: 80px; height: 80px; object-fit: contain; }
+.corn-oven-card[data-baking="true"] .corn-bread-art { animation: corn-oven-warm 3s ease-in-out infinite; }
+@keyframes corn-oven-warm { 50% { filter: drop-shadow(0 0 9px rgba(224,143,38,.65)); transform: translateY(-2px); } }
+@media (max-width: 480px) {
+    .corn-game > .tapper-stats { gap: 4px; padding-left: 6px; padding-right: 6px; }
+    .corn-game .tapper-stats strong { font-size: clamp(12px, 3.5vw, 15px); }
+    .corn-game .tapper-stats span { font-size: 10px; min-height: 18px; }
+}
+@media (max-width: 399px) {
+    .corn-game .tapper-generator { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; }
+    .corn-game .tapper-generator .button { grid-column: 2; justify-self: start; max-width: 100%; box-sizing: border-box; }
+}
+@media (min-width: 400px) and (max-width: 480px) {
+    .corn-game .tapper-generator { grid-template-columns: 32px minmax(0, 1fr) minmax(84px, 110px); gap: 8px; }
+    .corn-game .tapper-generator .button { min-width: 0; max-width: 100%; box-sizing: border-box; }
+}
+@media (prefers-reduced-motion: reduce) { .corn-oven-card[data-baking="true"] .corn-bread-art { animation: none; } }
+
+@media (max-width: 480px) { .corn-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .corn-game .corn-nav > .button { grid-column: auto / span 1; } }
+
+@media (max-width: 350px) { .corn-game [data-corn="breadstat"] .corn-inline { display: none; } }
+
+.corn-priority label { display: block; font-weight: bold; margin-bottom: 6px; }
+.corn-priority select { width: 100%; min-height: 44px; padding: 8px; font: inherit; color: inherit; background: transparent; border: 1px solid #888; border-radius: 5px; }
+.corn-fair-offers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.corn-fair-offers .button { min-width: 0; }
+.corn-game [aria-pressed="true"][data-corn-offer], .corn-game [aria-pressed="true"][data-corn-crew] { border-color: #b28b22; background: rgba(178,139,34,.16); font-weight: bold; }
+.corn-shop-filter { margin-bottom: 12px; }
+.corn-backup { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.corn-backup p { flex-basis: 100%; }
+@media (max-width: 480px) { .corn-fair-offers { grid-template-columns: 1fr; } }
+
+.corn-backup textarea { box-sizing: border-box; width: 100%; min-height: 72px; font-size: 12px; color: inherit; background: transparent; border: 1px solid #888; border-radius: 5px; padding: 8px; }
+.corn-game [data-corn="fairchatter"] { min-height: 0; margin: 12px 0 0; }
+.corn-game [data-corn="fairchatter"]:empty { display: none; }
+
+/* Keep section cards and expandable panels on the same spacing. */
+.corn-game .tapper-dialogue { margin: 16px 0; }
+.corn-game section > .tapper-dialogue:first-child { margin-top: 0; }
+.corn-game .tapper-footer { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.corn-game .tapper-footer > .tapper-panel, .corn-game .tapper-footer > .tapper-credit { margin: 0; }
+
+/* One disclosure style for production, endings, the Cabinet, and About. */
+.corn-game .corn-panel { margin: 16px 0 0; padding: 0; border: 1px solid rgba(127,127,127,.25); border-radius: 12px; background: rgba(127,127,127,.04); text-align: left; }
+.corn-game .corn-panel > summary { display: flex; align-items: center; gap: 10px; min-height: 78px; padding: 14px; font-size: 14px; font-weight: 400; line-height: 1.4; }
+.corn-game .corn-panel .tapper-panel-icon { flex: 0 0 36px; height: 36px; margin: 0; border-radius: 10px; background: rgba(178,139,34,.13); font-size: 22px; line-height: 1; }
+.corn-game .corn-panel .tapper-panel-heading { flex: 1; min-width: 0; }
+.corn-game .corn-panel .tapper-panel-heading > strong { display: block; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.corn-game .corn-panel .tapper-panel-heading > span { display: block; margin: 3px 0 0; font-size: 11px; font-weight: 400; line-height: 1.5; opacity: .75; }
+.corn-game .corn-panel > .tapper-panel-body { padding: 0 14px 14px; font-size: 12px; font-weight: 400; line-height: 1.65; }
+.corn-game .corn-panel > .tapper-panel-body > p { margin: 12px 0 0; }
+.corn-game .corn-panel > .tapper-panel-body > p:first-of-type { margin-top: 0; }
+.corn-game .corn-panel .corn-season-trophy { font-size: inherit; }
+.corn-game .corn-priority { margin: 0 0 16px; }
+.corn-game .tapper-footer > .corn-panel { margin: 0; }
+
+.corn-delivery-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 14px; }
+.corn-game .corn-delivery-actions > p { margin: 0; }
+.corn-delivery-actions > .button { max-width: 100%; }
+
+.corn-ingredients { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; }
+.corn-ingredient { display: inline-flex; align-items: center; gap: 4px; }
+.corn-ingredient .corn-inline { flex: 0 0 18px; }
+
+/* Paragraphs read left to right; compact resource labels can stay centered. */
+.corn-game p { text-align: left; }
+.corn-game .tapper-story, .corn-game .tapper-console, .corn-game p.corn-ingredients { justify-content: flex-start; }
+.corn-game .corn-delivery-actions > p { align-self: stretch; }
+.corn-game .corn-conversion, .corn-game .corn-production, .corn-game .corn-automation, .corn-game .corn-result, .corn-game .corn-monument p { text-align: center; }
+.corn-game .corn-result { justify-content: center; }

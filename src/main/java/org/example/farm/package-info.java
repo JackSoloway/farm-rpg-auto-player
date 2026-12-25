@@ -7,8 +7,8 @@
  * var session = sessions.requireSession(appUsername);
  * var context = new TaskContext(client, session, Duration.ofSeconds(1), Duration.ofSeconds(2));
  * var settings = new FarmSettings(Duration.ofSeconds(10));
- * var crop = new CropDefinition(cropItemId, seedItemId, plantingId);
- * var worker = new FarmWorker(crop, new FarmGoal.GrowAmount(200), context, settings);
+ * var crop = farmCropService.findDefinitionBySeedItemId(seedItemId).orElseThrow();
+ * var worker = new FarmWorker(crop, new FarmGoal.GrowAmount(200), context, settings, null);
  * var result = worker.run(); // Выполняется в вызывающем потоке.
  * long collected = worker.collected();
  * }</pre>
@@ -30,6 +30,8 @@
  * <p>Воркер засаживает полностью свободную ферму, считая один расходуемый предмет семян на грядку.
  * Все посадки, существовавшие до его цикла, считаются внешними: воркер ждёт их удаления,
  * даже если это та же культура. После освобождения повторно читает цель и запас семян.
+ * Если семян не хватает на все грядки и покупка недоступна, воркер завершает
+ * задание с ошибкой INSUFFICIENT_SEEDS до выбора семян и посадки.
  * Собственная посадка всегда проходит ожидание гарантированного времени и сбор до проверки цели.
  * Созревание собственного урожая не опрашивается. Полный инвентарь завершает любую цель успешно.
  *

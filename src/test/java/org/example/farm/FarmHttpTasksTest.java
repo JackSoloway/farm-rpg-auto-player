@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FarmHttpTasksTest {
     private final GameCookie cookie = new GameCookie("test=offline");
-    private final CropDefinition crop = new CropDefinition(10, 20, "crop");
+    private final CropDefinition crop = new CropDefinition(10, 20, "Peppers");
 
     @Test
     void taskBuildsRequestAndParsesInjectedHttpResponse() {
@@ -160,6 +160,28 @@ class FarmHttpTasksTest {
         assertEquals(0L, request.bodyPublisher().orElseThrow().contentLength());
         assertEquals("test=offline", request.headers().firstValue("Cookie").orElseThrow());
         assertEquals(Duration.ofSeconds(20), request.timeout().orElseThrow());
+    }
+
+    @Test
+    void plantSeedsRequiresExactIdentifierWithoutRetry() {
+        var cotton = new CropDefinition(254, 255, "Cotton");
+        var stub = new StubGameHttpClient(new GameHttpResult(200, "Mega Cotton|34560"));
+        var failure = assertInstanceOf(TaskResult.Failure.class,
+                new PlantSeedsTask(cotton, 2).execute(context(stub)));
+
+        assertEquals(TaskError.Code.ACTION_RESULT_UNKNOWN, failure.error().code());
+        assertEquals(1, stub.requests().size());
+    }
+
+    @Test
+    void plantSeedsWithoutIdentifierStillValidatesResponseFormat() {
+        var unknown = new CropDefinition(254, 741, null);
+        var task = new PlantSeedsTask(unknown, 2);
+        var valid = new StubGameHttpClient(new GameHttpResult(200, "Mega Cotton|34560"));
+        assertEquals(new PlantingResult(2, 34560), task.execute(context(valid)).requireValue());
+        var invalid = new StubGameHttpClient(new GameHttpResult(200, "|34560"));
+        var failure = assertInstanceOf(TaskResult.Failure.class, task.execute(context(invalid)));
+        assertEquals(TaskError.Code.ACTION_RESULT_UNKNOWN, failure.error().code());
     }
 
     @Test

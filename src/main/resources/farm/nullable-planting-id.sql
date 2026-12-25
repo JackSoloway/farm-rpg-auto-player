@@ -1,0 +1,1 @@
+ALTER TABLE farm_seeds ALTER COLUMN planting_id DROP NOT NULL;

@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en" class="pixel-ratio-1"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, minimal-ui">
+    <meta name="description" content="Farm RPG is a free, ad-free, text-based farming RPG. Grow crops, fish, craft, and explore on the web, iOS, Android, and Steam.">
+          <meta content="Magic &amp; Wires" name="author">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Farm RPG — Free, Ad-Free Farming RPG">
+    <meta property="og:description" content="Farm RPG is a free, ad-free, text-based farming RPG. Grow crops, fish, craft, and explore on the web, iOS, Android, and Steam.">
+    <meta property="og:url" content="https://farmrpg.com/">
+    <meta property="og:site_name" content="Farm RPG">
+    <meta property="og:image" content="https://farmrpg.com/img/promo.jpg?1">
+    <meta property="og:image:secure_url" content="https://farmrpg.com/img/promo.jpg?1">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="500">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:description" content="Farm RPG is a free, ad-free, text-based farming RPG. Grow crops, fish, craft, and explore on the web, iOS, Android, and Steam.">
+    <meta name="twitter:title" content="Farm RPG">
+    <meta name="twitter:site" content="@farmrpg">
+    <meta name="twitter:image" content="https://farmrpg.com/img/promo.jpg?1">
+    <meta name="twitter:creator" content="@farmrpg">
+
+    <title>Farm RPG</title>
+
+    <link rel="stylesheet" href="Farm%20RPG_files/framework7.ios.min_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/framework7.ios.colors.min_BiKO.css">
+
+    <link rel="stylesheet" href="Farm%20RPG_files/progress.min_BiKO.css">
+    <style>
+      body.f7-booting .views,
+      body.f7-booting .panel {
+        pointer-events: none;
+      }
+    </style>
+
+              <style>
+            .layout-dark .login-screen-content, .layout-dark .page, .layout-dark .panel, .page.layout-dark, .panel.layout-dark {
+              background-image: url('/img/bgs/decbg.jpg?5') !important;
+              background-color: black !important;
+            }
+          </style>
+            
+    <link rel="stylesheet" href="Farm%20RPG_files/my-app-dark_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/xfarm_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/referrals_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/mailboxlog_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/event-pinata_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/event-brb_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/tapper_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/cornrpg_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/abw_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/buddy-ski-away_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/fontawesome.min_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/solid.min_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/regular.min_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/brands-farmrpg.min_BiKO.css">
+    <link rel="stylesheet" href="Farm%20RPG_files/animate.min_BiKO.css">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="https://farmrpg.com/img/emblem.jpg">
+    <link rel="shortcut icon" href="https://farmrpg.com/img/emblem01.png" type="image/x-icon">
+
+    <link rel="manifest" href="https://farmrpg.com/manifest.php">
+
+    <meta name="apple-mobile-web-app-title" content="Farm RPG">
+    <meta name="application-name" content="Farm RPG">
+    <meta name="theme-color" content="#66ff66">
+
+<!-- color overrides -->
+	<style>
+				.layout-dark .button:not(:where(.btngray, .btnred, .btnredwborder, .btngreen, .btngreenalt, .btnblue, .btnpurple, .btnteal, .btnorange, .btnyellow, .footer-btn, .tab-link, .active, .button-highlight, .lockbtn, .unlockbtn, .other-stuff-card .button)),
+		.layout-dark .page[data-page="market"] .button.sellbtn {
+			background-color: #333333;
+		}
+		.layout-dark .pqty,
+		.layout-dark .mqty,
+		.layout-dark .maxqty,
+		.layout-dark .fmaxqty,
+		.layout-dark .tmaxqty,
+		.layout-dark .lsmaxqty,
+		.layout-dark .petpointplus,
+		.layout-dark .petpointminus {
+			background-color: #333333 !important;
+		}
+		:root {
+			--theme-button-surface: #333333;
+			--theme-button-text: #90EE90;
+			--theme-button-border: #009900;
+		}
+		.layout-dark .skill-icon {
+			background: rgba(174,184,204, 0.15);
+		}
+		.layout-dark #exploreconsole {
+			background-color: #11141c;
+		}
+		.layout-dark .footer-btn-row {
+			background: linear-gradient(135deg, rgba(255,255,255,0.04), transparent), #11141c;
+			border-color: rgba(174,184,204,0.3);
+			box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+		}
+		.layout-dark .footer-btn-row .footer-btn:is(:active, .active-state) {
+			background: rgba(174,184,204,0.14);
+		}
+		.layout-dark .footer-btn-row .footer-btn:focus-visible {
+			outline-color: #d8dbe2;
+		}
+						.layout-dark .card.other-stuff-card {
+			background: transparent !important;
+		}
+						.layout-dark #mobilechatpanel {
+			background-color: #000 !important;
+			background-image: none !important;
+		}
+		.layout-dark .pqty,
+		.layout-dark .mqty,
+		.layout-dark .maxqty,
+		.layout-dark .tmaxqty,
+		.layout-dark .fmaxqty,
+		.layout-dark .lsmaxqty,
+		.layout-dark .petpointplus,
+		.layout-dark .petpointminus,
+		.layout-dark .button.sellbtn {
+			border-color: var(--theme-button-border) !important;
+			color: var(--theme-button-text) !important;
+		}
+				.layout-dark .footer-btn-row #homebtn { color: #7dccff; }
+		.layout-dark .footer-btn-row #mealsbtn { color: #ffda57; }
+		.layout-dark .footer-btn-row #openchatbtn { color: #4ee879; }
+				:root .layout-dark .card:not(.other-stuff-card) {
+			background-color: rgba(20,23,31,0.6) !important;
+		}
+		.layout-dark .list-block ul, .list-block.layout-dark ul { background:rgba(20,23,31,0.6) !important; }
+		.layout-dark .list-block .item-link.active-state,
+		html:not(.watch-active-state) .layout-dark .list-block .item-link:active,
+		.layout-dark .list-block .accordion-item-toggle.active-state,
+		html:not(.watch-active-state) .layout-dark .list-block .accordion-item-toggle:active {
+			background-color: #2b303b;
+		}
+		.layout-dark .card .list-block ul,
+		.card .list-block.layout-dark ul {
+			background: transparent !important;
+		}
+
+		#desktopchatpanel {
+			background-color: #000 !important;
+		}
+						/* Keep default control text colors when links are hovered or tapped. */
+		.layout-dark .cclink,
+		.layout-dark .cclink:is(:hover, :active, :focus, .active-state) {
+			color: teal;
+		}
+		.layout-dark .cclink.cclinkselected,
+		.layout-dark .cclink.cclinkselected:is(:hover, :active, :focus, .active-state) {
+			color: #90EE90;
+		}
+		.layout-dark .button[href="mastery.php"],
+		.layout-dark .button[href="mastery.php"]:is(:hover, :active, :focus, .active-state) {
+			color: var(--theme-button-text, #90EE90);
+		}
+		/* Frosted winter cards retain their charcoal tint beneath the glass. */
+		:root .layout-dark .card:not(.other-stuff-card) {
+			//-webkit-backdrop-filter: blur(8px);
+			//backdrop-filter: blur(8px);
+			background-image: linear-gradient(135deg, rgba(220,230,255,0.07), rgba(220,230,255,0.01) 60%);
+			box-shadow: inset 0 1px 0 rgba(230,238,255,0.12), inset 0 -1px 0 rgba(230,238,255,0.04);
+		}
+			</style>
+	
+<style>
+:root {
+  --home-theme-surface: #202530;
+}
+.page-content { padding-bottom: 50px !important; }
+.home-event-icon {
+    box-sizing: border-box;
+    border: 1px solid #ffcc33;
+    border-radius: 4px;
+}
+.home-event-shop-icon { background-color: #ffda79; }
+.home-event-wheel-icon { background-color: #25445f; }
+.public-home-intro h1 { font-size: 22px; line-height: 1.25; margin: 0 0 6px; }
+.public-home-intro p { margin: 0; }
+.public-home-faq summary { cursor: pointer; list-style: none; }
+.public-home-faq summary::-webkit-details-marker { display: none; }
+.public-home-faq summary::before { content: none; display: none; }
+.public-home-faq summary .item-inner { background-image: none; }
+.public-home-faq summary:focus-visible { outline-offset: -3px; }
+.public-home-faq-chevron {
+    position: absolute;
+    right: 18px;
+    width: 7px;
+    height: 7px;
+    border: solid #c7c7cc;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+}
+.public-home-faq[open] .public-home-faq-chevron { transform: rotate(135deg); }
+.public-home-faq .public-home-faq-answers { padding: 12px 15px 15px; }
+.public-home-faq h2 { font-size: 15px; margin: 0 0 4px; }
+.public-home-faq p { margin: 0 0 12px; }
+.public-home-faq p:last-child { margin-bottom: 0; }
+.public-home-faq a { text-decoration: underline; }
+.public-home-numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 4px;
+    text-align: center;
+    font-size: 13px;
+}
+.public-home-numbers strong { display: block; font-size: 20px; }
+.public-home-numbers i { font-size: 15px; vertical-align: 2px; }
+@media (min-width: 420px) {
+    .public-home-numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+a, a:visited, a:hover, a:active { color: #ccffff }
+i.icon.icon-back {
+background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2012%2020'%3E%3Cpath%20d%3D'M10%2C0l2%2C2l-8%2C8l8%2C8l-2%2C2L0%2C10L10%2C0z'%20fill%3D'%23d8dbe2'%2F%3E%3C%2Fsvg%3E")
+}
+i.icon.icon-bars {
+background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2021%2014'%3E%3Cpath%20fill%3D'%23d8dbe2'%20d%3D'M0%2C0h2v2H0V0z%20M4%2C0h17v1H4V0z%20M0%2C6h2v2H0V6z%20M4%2C6h17v1H4V6z%20M0%2C12h2v2H0V12z%20M4%2C12h17v1H4V12z'%2F%3E%3C%2Fsvg%3E")
+}
+.button.active { background-color: #687387; color:black }
+.button {
+  border: 1px solid var(--theme-button-border, #009900);
+  color: var(--theme-button-text, #90EE90);
+  background-color: #333333;
+}
+.meal-picker-toolbar { color: #d8dbe2 !important; background-color: #202530 !important }
+.meal-count{  background-color: #202530; }
+.badge{  background-color: #202530; color: #d8dbe2; }
+.accented { color: #d8dbe2 }
+      .layout-dark .login-screen-content, .layout-dark .page, .layout-dark .panel, .page.layout-dark, .panel.layout-dark {
+        background-image: url('/img/bgs/decbg.jpg?5') !important;
+        background-color: black !important;
+      }
+      .layout-dark .card {
+       background-color: rgba(28,29,31,0.2) !important
+      }
+        .content-block-title {
+      font-size: 12px;
+    }
+    .item-title {
+      font-size:15px;
+      line-height:18px;
+    }
+    .item-after {
+      font-size:13px;
+    }
+    .card-content-inner {
+      font-size:12px;
+      line-height:13px;
+    }
+    .row {
+      line-height: 20px;
+    }
+    .meal-picker{
+  background-image: url(/img/bgs/decbg.jpg?5) !important;
+}
+.giving-box-home {
+  background: linear-gradient(110deg, rgba(232, 171, 35, 0.24), rgba(232, 171, 35, 0.06));
+  border-left: 2px solid #d99b18;
+}
+.giving-box-home .item-title,
+.giving-box-home .item-after {
+  font-weight: 700;
+}
+.giving-box-home .item-after {
+  align-items: center;
+  align-self: center;
+  max-height: none;
+  font-size: 11px;
+}
+.giving-box-home .giving-box-subtitle {
+  font-size: 11px;
+  font-weight: 400;
+}
+.giving-box-progress {
+  position: relative;
+  margin-top: 4px;
+}
+.giving-box-progress progress {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 22px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: #f3dfce;
+}
+.giving-box-progress progress::-webkit-progress-bar {
+  background: #f3dfce;
+}
+.giving-box-progress progress::-webkit-progress-value {
+  background: #f58426;
+}
+.giving-box-progress progress::-moz-progress-bar {
+  background: #f58426;
+}
+.giving-box-progress span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #21160d;
+  font-size: 12px;
+  font-weight: 700;
+}
+</style>
+
+
+</head>
+<body class="layout-dark framework7-root">
+    <script inert="">
+      window.farmAppReady = false;
+      console.log('game is loading...');
+      document.addEventListener('click', function(e) {
+        if (window.farmAppReady) {
+          return;
+        }
+
+        var target = e.target;
+        var action = target.closest && target.closest('a, button, input[type="button"], input[type="submit"]');
+        if (!action) {
+          return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+    </script>
+
+
+
+
+    <div class="panel panel-right panel-cover" id="mobilechatpanel" style="overflow-x: hidden" inert="">
+
+        <div class="list-block" style="margin-bottom: 0px; margin-top: 5px">
+            <div class="content-block-title item-input" style="margin-left:0px; margin-top: 15px; margin-bottom: 15px; text-align:center">
+
+                        <input type="hidden" class="chatroom" id="chatroom_mobile" value="trivia">
+
+            <div style="display:flex; flex-wrap: wrap; justify-content: center; align-items: center; font-size:12px; line-height:25px; ">
+                <a href="#" class="cclink cchelp" data-channel="help">Help</a>
+                <a href="#" class="cclink ccglobal" data-channel="global">Global</a>
+
+                <a href="#" class="cclink ccspoilers" data-channel="spoilers">Spoilers</a>
+                            <a href="#" class="cclink cctrivia cclinkselected" data-channel="trivia">Trivia</a>
+              
+              <a href="#" class="cclink ccgiveaways" data-channel="giveaways">Giveaways</a>
+              <a href="#" class="cclink cctrade" data-channel="trade">Trade</a>
+
+              
+                          </div>
+
+          </div>
+              <ul>
+                <!-- Text inputs -->
+                <li>
+                  <div class="item-content">
+                    <div class="item-inner">
+                      <div class="item-input">
+                        <input type="text" id="chat_message_compact" style="font-size: 12px" placeholder="Say something..." aria-label="Chat message" autocomplete="off">
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+        </div>
+
+        <div class="content-block" style="margin-top: 0px" id="chatzoneMobile">
+            &nbsp;
+        </div>
+    </div>
+
+        <div class="panel" id="desktopchatpanel" style="overflow-x: hidden; " inert="">
+
+        <div class="list-block" style="margin-bottom: 0px; margin-top: 5px">
+            <div class="content-block-title item-input" style="margin-left:4px; margin-top: 12px; margin-bottom: 10px; text-align:center">
+
+
+            <input type="hidden" class="chatroom" id="chatroom_desktop" value="trivia">
+
+            <div style="display:flex; flex-wrap: wrap; justify-content: center; font-size:11px; line-height:20px; ">
+                <a href="#" class="cclink cchelp" data-channel="help">Help</a>
+                <a href="#" class="cclink ccglobal" data-channel="global">Global</a>
+
+                <a href="#" class="cclink ccspoilers" data-channel="spoilers">Spoilers</a>
+                <a href="#" class="cclink cctrivia cclinkselected" data-channel="trivia">Trivia</a>                <a href="#" class="cclink ccgiveaways" data-channel="giveaways">Giveaways</a>
+                <a href="#" class="cclink cctrade" data-channel="trade">Trade</a>
+
+              
+              
+            </div>
+
+          </div>
+              <ul>
+                <!-- Text inputs -->
+                <li>
+                  <div class="item-content">
+                    <div class="item-inner">
+                      <div class="item-input">
+                        <input type="text" id="chat_txt_desktop" style="font-size: 12px" placeholder="Say something..." aria-label="Chat message" autocomplete="off">
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+        </div>
+
+        <div class="content-block" style="margin-top: 0px" id="chatzoneDesktop">
+        <div class="card">
+              <div class="card-content">
+
+                  <div class="list-block media-list">
+                      <ul>
+                        <li class="item-content announcement" style="color:#fff;">
+                          <div class="item-inner">
+                            <div class="item-title-row" style="vertical-align: -webkit-baseline-middle; display: inline-block">
+                              <div class="item-description" style="font-size: 12px">This chat is currently in read-only mode. This channel will be turned on/off by staff for player run trivia games or special events. Message a ranger if you would like to host a trivia event with a specific time and date.</div>
+                            </div>
+
+                          </div>
+                        </li>
+                      </ul>
+                    </div>
+
+              </div>
+            </div>
+
+    
+        <div class="card">
+              <div class="card-content">
+
+                  <div class="list-block media-list">
+                      <ul>
+                        <li class="item-content announcement" style="color:#fff;">
+                          <div class="item-inner">
+                            <div class="item-title-row" style="vertical-align: -webkit-baseline-middle; display: inline-block">
+                              <div class="item-description" style="font-size: 12px"><strong>Attention:</strong> Want to host your own event in Trivia? Contact a Ranger on the <a href="https://farmrpg.com/members.php?type=staff" class="close-panel" style="color: crimson;font-weight:bold;text-decoration:underline">Farm RPG Staff List</a>. Check <a href="https://farmrpg.com/eventcalendar.php" class="close-panel" style="color: crimson;font-weight:bold;text-decoration:underline">Event Calendar</a> for upcoming events. Next event: Christmas/Holiday Trivia on December 25th at 6pm! Hosted by Princess Zelda and Raven Softfeather!</div>
+                            </div>
+
+                          </div>
+                        </li>
+                      </ul>
+                    </div>
+
+              </div>
+            </div>
+
+    <span class="chat-mention-state" hidden="" data-eligible="0" data-room-key="4389ec33a36fa41084720f84e4e7432adb3126a8f890e16bc3e43e1da5134178" data-room="trivia" data-read-token=""></span><br><a href="https://farmrpg.com/chatlog.php?channel=trivia" class="button close-panel">View Chat Log</a></div>
+    </div>
+
+
+
+    <div class="views" inert="">
+
+
+        <div class="panel-overlay"></div>
+
+        <div class="panel panel-left panel-cover" style="background-color:transparent">
+
+            <div class="view view-left navbar-through" data-page="index-left">
+                <div class="navbar">
+                    <div class="navbar-inner">
+                        <div class="left"></div>
+                        <div class="center sliding" style="left: 0px;">Navigation</div>
+                        <div class="right"></div>
+                    </div>
+                </div>
+                <div class="pages">
+                    <div data-page="index-left" class="page" style="margin-top: 20px;">
+                        <div class="page-content">
+
+                            <div class="list-block" style="margin-top:24px">
+                                <ul>
+                                            <li>
+                                                <a href="https://farmrpg.com/index.php" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><i class="fa fa-fw fa-home"></i>&nbsp; Home</div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+
+                                                                            <li>
+                                            <a href="https://farmrpg.com/xfarm.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                                                <div class="item-content">
+                                                    <div class="item-inner">
+                                                        <div class="item-title"><i class="fa fa-fw fa-farm"></i>&nbsp; My Farm</div>
+                                                        <div class="item-after"><span class="xready xready1142482" data-id="1142482" style="font-size: 12px"></span></div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </li>
+
+                                              <li>
+                                                <a href="https://farmrpg.com/profile.php" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><img src="Farm%20RPG_files/emblemshop_20261130141338_2fd94818_BiKO.png" style="width:21px;vertical-align:middle" alt="">&nbsp; My Profile</div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                        <li>
+                                                <a href="https://farmrpg.com/inventory.php" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><i class="fa fa-fw fa-list"></i>&nbsp; My Inventory</div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                                                                <li>
+                                                <a href="https://farmrpg.com/workshop.php" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><i class="fa fa-fw fa-wrench"></i>&nbsp; My Workshop</div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                                                                    <li>
+                                                <a href="https://farmrpg.com/kitchen.php" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><i class="fa fa-fw fa-spoon"></i>&nbsp; My Kitchen</div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                                                                    <li>
+                                                <a href="https://farmrpg.com/postoffice.php" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><i class="fa fa-fw fa-inbox"></i>&nbsp; My Mailbox</div>
+                                                            <div class="item-after"></div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+
+                                                                                    <li>
+                                                <a href="https://farmrpg.com/messages.php" data-view=".view-main" onclick="$('#urm').hide()" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><i class="fa fa-fw fa-envelope"></i>&nbsp; My Messages <span id="urm"></span></div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                                                                    <li>
+                                                <a href="https://farmrpg.com/friends.php" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><i class="fa fa-fw fa-users"></i>&nbsp; My Friends <span id="fol"></span></div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                                                                    <li>
+                                                <a href="https://farmrpg.com/settings.php" onclick="$('#rewards-accage').hide()" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><i class="fa fa-fw fa-gear"></i>&nbsp; My Settings</div>
+                                                            <div class="item-after"></div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+
+                                        <li>
+                                            <a href="https://farmrpg.com/town.php" data-view=".view-main" class="item-link close-panel">
+                                                <div class="item-content">
+                                                    <div class="item-inner">
+                                                        <div class="item-title"><i class="fa fa-fw fa-building"></i>&nbsp; Town</div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                                <a href="https://farmrpg.com/wiki.php" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                        <div class="item-inner">
+                                                            <div class="item-title"><i class="fa fa-fw fa-book"></i>&nbsp; Library</div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                        
+                                    <li>
+                                        <a href="https://farmrpg.com/about.php" data-view=".view-main" class="item-link close-panel">
+                                            <div class="item-content">
+                                                <div class="item-inner">
+                                                    <div class="item-title"><i class="fa fa-fw fa-info-circle"></i>&nbsp; About / Updates</div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>
+
+
+                                    <!--<li>
+                                        <a href="support.php" data-view=".view-main" class="item-link no-animation close-panel">
+                                            <div class="item-content">
+                                                <div class="item-inner">
+                                                    <div class="item-title">Game Support</div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>-->
+                                                                            <li>
+                                            <a href="https://farmrpg.com/logout.php" data-view=".view-main" class="item-link close-panel">
+                                                <div class="item-content">
+                                                    <div class="item-inner">
+                                                        <div class="item-title"><i class="fa fa-fw fa-close"></i>&nbsp; Logout</div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                    
+                                                                        </ul>
+                            </div>
+
+                            <div align="center">
+                                <img src="Farm%20RPG_files/logo_white_animated_dec_md_BiKO.webp" width="230" style="width:230px" alt="Farm RPG">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+            </div>
+        </div>
+
+                <div class="view view-main navbar-through" id="fireworks" data-page="xfarm">
+            <div class="navbar">
+                <div class="navbar-inner navbar-on-left">
+                    <div class="left"><a href="https://farmrpg.com/x" data-panel="left" class="link open-panel icon-only" title="Side Menu"><i class="icon icon-bars"></i> </a></div>
+                    <div class="center sliding" id="maintoplogo" style="left: 22px; transform: translate3d(-541px, 0px, 0px);"><img src="Farm%20RPG_files/logo_white_animated_dec_md_BiKO.webp" width="150" style="width:150px" alt="Farm RPG"></div>
+                    <div class="right"><a href="https://farmrpg.com/x" class="link icon-only refreshbtn" aria-label="Refresh game"><i class="fa-solid fa-rotate" aria-hidden="true"></i></a></div>
+                </div>
+            <div class="navbar-inner navbar-on-center">
+        <div class="left"><a href="https://farmrpg.com/index.php" class="link no-animation"> <i class="icon icon-back"></i><span>Back</span></a></div>
+        <div class="center sliding" style="left: -28.5px; transform: translate3d(0px, 0px, 0px);">Cyber Manic Farm&nbsp;<a href="https://farmrpg.com/farminfo.php"><i class="f7-icons" style="font-size:15px;font-weight:bold">info</i></a></div>
+        <div class="right"><a href="https://farmrpg.com/x" data-panel="left" class="link open-panel icon-only close-picker"><i class="icon icon-bars"></i></a></div>
+    </div></div>
+
+            <div class="pages">
+
+                <div data-page="index-1" class="page page-on-left">
+
+                    <div class="page-content pull-to-refresh-content">
+
+                        <div class="pull-to-refresh-layer">
+                        <div class="preloader"></div>
+                        <div class="pull-to-refresh-arrow"></div>
+                        </div>
+
+                        
+                                        <!-- main stuff -->
+
+                            <a href="https://farmrpg.com/postoffice.php" class="button btnpurple button-square" onclick="$(this).hide()">You have items in your mailbox! (108 / 130)</a><a href="https://farmrpg.com/comm.php" class="button btngreen button-square" onclick="$(this).hide()">Community Center is complete!</a>                                <div class="content-block-title">Protect your account!</div>
+                                <div class="card home-notice home-notice--account">
+                                  <div class="card-content">
+                                    <div class="card-content-inner">
+                                    <i class="fa-solid fa-lightbulb"></i> Be sure to set your email address in <a href="https://farmrpg.com/settings.php" class="close-panel" style="color: crimson;font-weight:bold;text-decoration:underline">Settings</a> so that you can recover your account more easily.  Email is required if you need to reset your password.  This banner will go away once you set an email address.                                    </div>
+                                  </div>
+                                </div>
+                                                                  <div class="content-block-title">Announcement <a href="javascript:;" class="hidehomeannouncement" style="font-size:11px">[Hide this]</a></div>
+                                  <div class="card home-notice home-notice--announcement" id="home-announcement">
+                                    <div class="card-content">
+                                      <div class="card-content-inner">
+                                      <i class="fa-solid fa-lightbulb" aria-hidden="true"></i> The December Event is happening now! Enjoy +10% Skill XP, Friendship XP and Mastery through December 31. Try Frozen Fishing, join the Snowball Fight and spin Bumble’s Surprise Wheel! See <a href="https://farmrpg.com/about.php" class="close-panel" style="color: crimson;font-weight:bold;text-decoration:underline">Updates</a> for details.                                      </div>
+                                    </div>
+                                  </div>
+                                                              <span hidden="" class="push-invitation-home" data-farming-level="99"></span>
+                                                        <div class="content-block-title">Where do you want to go?</div>
+                            <div class="card">
+                            <div class="card-content">
+                                <div class="list-block">
+                                              <ul>
+                                                                                        <li>
+                                                            <a href="https://farmrpg.com/xfarm.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                                                                <div class="item-content">
+                                                                  <div class="item-media"><img src="Farm%20RPG_files/farm2-snow_BiKO.png" class="itemimg" alt="Farm House"></div>
+                                                                  <div class="item-inner">
+                                                                    <div class="item-title">My Farm<br><span style="font-size: 11px;">Farm Name: Cyber Manic Farm</span>
+                                                                    </div>
+                                                                    <div class="item-after"><span class="ready ready1142482" data-id="1142482" data-next-ready="0"><span style="color:#30d611">44 READY!</span></span></div>
+                                                                  </div>
+                                                                </div>
+                                                            </a>
+                                                            </li>
+                                                                    <li>
+                                    <a href="https://farmrpg.com/inventory.php" data-view=".view-main" class="item-link close-panel">
+                                        <div class="item-content">
+                                          <div class="item-media"><img src="Farm%20RPG_files/inventory-snow_BiKO.png" class="itemimg"></div>
+                                          <div class="item-inner">
+                                            <div class="item-title">My Inventory<br><span style="font-size: 11px">Grown crops, items, materials, etc.</span></div>
+                                          </div>
+                                        </div>
+                                    </a>
+                                </li>
+                                                            <li>
+                              <a href="https://farmrpg.com/workshop.php" data-view=".view-main" class="item-link close-panel">
+                              <div class="item-content">
+                                <div class="item-media"><img src="Farm%20RPG_files/workshop-snow_BiKO.png" class="itemimg"></div>
+                                <div class="item-inner">
+                                <div class="item-title">My Workshop<br><span style="font-size: 11px">Craft new items to collect or sell</span></div>
+                                  <div class="item-after"><span style="color:orange">SALE!</span></div>
+                                </div>
+                              </div>
+                              </a>
+                            </li>
+                                                                <li>
+                              <a href="https://farmrpg.com/kitchen.php" data-view=".view-main" class="item-link close-panel">
+                              <div class="item-content">
+                                <div class="item-media"><img src="Farm%20RPG_files/farmhouse-snow_BiKO.png" class="itemimg"></div>
+                                <div class="item-inner">
+                                <div class="item-title">My Kitchen<br><span style="font-size: 11px">Cook Meals for Active Effects</span></div>
+                                  <div class="item-after"><span style="color:#30d611">8 READY!</span></div>
+                                </div>
+                              </div>
+                              </a>
+                            </li>
+                                      
+                                                        <li>
+                                                        <a href="https://farmrpg.com/town.php" data-view=".view-main" class="item-link close-panel">
+                                                            <div class="item-content">
+                                                              <div class="item-media"><img src="Farm%20RPG_files/town-snow_BiKO.png" class="itemimg"></div>
+                                                              <div class="item-inner">
+                                                                <div class="item-title">Go into Town<br><span style="font-size: 11px">Buy &amp; Sell, Improve your farm</span></div>
+                                  <div class="item-after">NEW POLL</div>                                                              </div>
+                                                            </div>
+                                                        </a>
+                                                        </li>
+                            <li>
+                                                        <a href="https://farmrpg.com/fish.php" data-view=".view-main" class="item-link close-panel">
+                                                            <div class="item-content">
+                                                              <div class="item-media"><img src="Farm%20RPG_files/pond-snow_BiKO.png" class="itemimg"></div>
+                                                              <div class="item-inner">
+                                                                <div class="item-title">Go Fishing<br><span style="font-size: 11px">See what you can catch</span></div>
+
+                                
+                                                              </div>
+                                                            </div>
+                                                        </a>
+                                                        </li><li>
+                                                        </li><li>
+                                                        <a href="https://farmrpg.com/explore.php" data-view=".view-main" class="item-link close-panel">
+                                                            <div class="item-content">
+                                                              <div class="item-media"><img src="Farm%20RPG_files/trees-snow_BiKO.png" class="itemimg"></div>
+                                                              <div class="item-inner">
+                                                                <div class="item-title">Go Exploring<br><span style="font-size: 11px">Find new places to explore</span></div>
+                                                                                                </div>
+                                                            </div>
+                                                        </a>
+                                                        </li>
+
+                                                                    <li>
+                                      <a href="https://farmrpg.com/mine.php" data-view=".view-main" class="item-link close-panel">
+                                        <div class="item-content">
+                                          <div class="item-media"><img src="Farm%20RPG_files/cave-snow_BiKO.png" class="itemimg"></div>
+                                          <div class="item-inner">
+                                          <div class="item-title">Go Mining
+                                            <br><span style="font-size: 11px">How deep can you dig?</span>
+                                            </div>
+                                            <div class="item-after"></div>
+                                          </div>
+                                        </div>
+                                      </a>
+                                    </li><li>
+                                                                    </li><li>
+                                <a href="https://farmrpg.com/quests.php" data-view=".view-main" class="item-link close-panel">
+                                  <div class="item-content">
+                                    <div class="item-media"><img src="Farm%20RPG_files/homes-snow_BiKO.png" class="itemimg"></div>
+                                    <div class="item-inner">
+                                    <div class="item-title">Help Needed
+                                                                              <br><span style="font-size: 11px">Special Requests Available!</span>
+                                                                          </div>
+                                      <div class="item-after"><span style="color:#30d611">3 READY!</span></div>
+                                    </div>
+                                  </div>
+                                </a>
+                                </li>
+                                
+                                              <li>
+                                                  <a href="https://farmrpg.com/tower.php" data-view=".view-main" class="item-link close-panel">
+                                                    <div class="item-content">
+                                                      <div class="item-media"><img src="Farm%20RPG_files/tower-snow_BiKO.png" class="itemimg"></div>
+                                                      <div class="item-inner">
+                                                      <div class="item-title">The Tower
+                                                        <br><span style="font-size: 11px">Unused Points: 937</span>
+                                                        </div>
+                                                        <div class="item-after">
+                                                        Level 201                                                        </div>
+                                                      </div>
+                                                    </div>
+                                                  </a>
+                                             </li><li>
+
+                                                                                  </li><li>
+                                              <a href="https://farmrpg.com/pen.php?id=1142482&amp;from=Home" data-view=".view-main" class="item-link close-panel">
+                                                <div class="item-content">
+                                                  <div class="item-media"><img src="Farm%20RPG_files/pen-snow_BiKO.png" class="itemimg"></div>
+                                                  <div class="item-inner">
+                                                  <div class="item-title">Raptor Pen
+                                                    <br><span style="font-size: 11px">4 fighting in RFC</span>
+                                                    </div>
+                                                    <div class="item-after">2,953 Soap</div>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                         </li><li>
+                                                                      </li><li>
+                                        <a href="https://farmrpg.com/eventshop.php" data-view=".view-main" class="item-link close-panel">
+                                          <div class="item-content">
+                                            <div class="item-media"><img src="Farm%20RPG_files/token_BiKO.png" class="itemimg home-event-icon home-event-shop-icon" alt=""></div>
+                                            <div class="item-inner">
+                                            <div class="item-title">Event Shop
+                                              <br><span style="font-size: 11px">Spend Event Tokens!</span>
+                                              </div>
+                                              <div class="item-after">1,529 Tokens</div>
+                                            </div>
+                                          </div>
+                                        </a>
+                                   </li><li>
+                                                                          </li><li><a href="https://farmrpg.com/eventwheel.php?id=2" data-view=".view-main" class="item-link close-panel">
+                                        <div class="item-content">
+                                        <div class="item-media"><img src="Farm%20RPG_files/bumble_BiKO.png" class="itemimg home-event-icon home-event-wheel-icon" alt=""></div>
+                                        <div class="item-inner"><div class="item-title">Bumble's Surprise Wheel<br><span style="font-size:11px">Spin daily for event prizes!</span></div>
+                                        <div class="item-after"><span style="color:#30d611">READY!</span></div></div>
+                                        </div></a></li>
+                                                                          <li>
+                                        <a href="https://farmrpg.com/event_brb.php" data-view=".view-main" class="item-link close-panel">
+                                          <div class="item-content">
+                                            <div class="item-media"><img src="Farm%20RPG_files/brb_attack_sb1_BiKO.png" class="itemimg"></div>
+                                            <div class="item-inner">
+                                            <div class="item-title">Snowball Fight                                              <br><span style="font-size: 11px">It's an all out war!</span>
+                                              </div>
+                                              <div class="item-after"><span style="color:#30d611">READY!</span></div>
+                                            </div>
+                                          </div>
+                                        </a>
+                                   </li><li>
+                                                                  </li><li>
+                                <a href="https://farmrpg.com/gold.php" data-view=".view-main" class="item-link close-panel">
+                                  <div class="item-content">
+                                    <div class="item-media"><img src="Farm%20RPG_files/gold_BiKO.png" class="itemimg"></div>
+                                    <div class="item-inner">
+                                    <div class="item-title">Support the Game
+                                      <br><span style="font-size: 11px">
+
+                                              December Christmas Present Bonus!
+                                      </span>
+                                      </div>
+                                      <div class="item-after">
+                                                         <img src="Farm%20RPG_files/7468_BiKO.png" class="itemimgsm">                                       </div>
+                                    </div>
+                                  </div>
+                                </a>
+                                </li><li>
+                                                                                                 </li></ul>
+                                            </div>
+
+                                          </div>
+                                        </div>
+
+                            
+                    <div class="content-block-title">My Skills</div>
+                    <div class="list-block accordion-list my-skills-accordion-list">
+                      <ul>
+                        <li class="accordion-item accordion-item-expanded home-section-accordion" data-storage-key="hide_my_skills">
+                          <a href="#" class="item-content item-link" aria-controls="my-skills-list" aria-expanded="true">
+                            <div class="item-inner">
+                              <div class="item-title home-skill-expanded-label">Skill Levels &amp; Rewards</div>
+                              <div class="home-skill-summary">
+                                                                  <span class="home-skill-summary-item" title="Farming Level 99"><img src="Farm%20RPG_files/6137_BiKO.png" alt="Farming"> <strong>99</strong></span>
+                                                                  <span class="home-skill-summary-item" title="Fishing Level 99"><img src="Farm%20RPG_files/7783_BiKO.png" alt="Fishing"> <strong>99</strong></span>
+                                                                  <span class="home-skill-summary-item" title="Crafting Level 99"><img src="Farm%20RPG_files/5868_BiKO.png" alt="Crafting"> <strong>99</strong></span>
+                                                                  <span class="home-skill-summary-item" title="Exploring Level 99"><img src="Farm%20RPG_files/6075_BiKO.png" alt="Exploring"> <strong>99</strong></span>
+                                                                  <span class="home-skill-summary-item" title="Cooking Level 73"><img src="Farm%20RPG_files/2473_BiKO.png" alt="Cooking"> <strong>73</strong></span>
+                                                                  <span class="home-skill-summary-item" title="Mining Level 76"><img src="Farm%20RPG_files/6728_BiKO.png" alt="Mining"> <strong>76</strong></span>
+                                                              </div>
+                                                          </div>
+                          </a>
+                          <div class="accordion-item-content skill-holiday-lights" id="my-skills-list" style="height: auto;">
+                                                <div class="card">
+                      <div class="card-content">
+                        <div class="card-content-inner">
+                          <div class="row" style="margin-bottom:0">
+                            <div class="col-33"><a href="https://farmrpg.com/progress.php?type=Farming" class="skill-icon skill-icon-farming"><img src="Farm%20RPG_files/6137_BiKO.png" class="itemimg"><span class="skill-light-string" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></a><br><strong>Farming</strong><br><span class="skill-level">Level 99</span>
+                              <div class="skill-progress progressbar-infinite color-multi" data-progress="100" style="margin-top:10px"><span></span></div>
+                                                          </div>
+                            <div class="col-33"><a href="https://farmrpg.com/progress.php?type=Fishing" class="skill-icon skill-icon-fishing"><img src="Farm%20RPG_files/7783_BiKO.png" class="itemimg"><span class="skill-light-string" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></a><br><strong>Fishing</strong><br><span class="skill-level">Level 99</span>
+                              <div class="skill-progress progressbar-infinite color-multi" data-progress="100" style="margin-top:10px"><span></span></div>
+                                                          </div>
+                            <div class="col-33"><a href="https://farmrpg.com/progress.php?type=Crafting" class="skill-icon skill-icon-crafting"><img src="Farm%20RPG_files/5868_BiKO.png" class="itemimg"><span class="skill-light-string" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></a><br><strong>Crafting</strong><br><span class="skill-level">Level 99</span>
+                              <div class="skill-progress progressbar-infinite color-multi" data-progress="100" style="margin-top:10px"><span></span></div>
+                                                          </div>
+                          </div>
+
+                          <div class="row" style="margin-top:8px; margin-bottom:0">
+                            <div class="col-33"><a href="https://farmrpg.com/progress.php?type=Exploring" class="skill-icon skill-icon-exploring"><img src="Farm%20RPG_files/6075_BiKO.png" class="itemimg"><span class="skill-light-string" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></a><br><strong>Exploring</strong><br><span class="skill-level">Level 99</span>
+                              <div class="skill-progress progressbar-infinite color-multi" data-progress="100" style="margin-top:10px"><span></span></div>
+                                                          </div>
+
+                                                        <div class="col-33"><a href="https://farmrpg.com/progress.php?type=Cooking" class="skill-icon skill-icon-cooking"><img src="Farm%20RPG_files/2473_BiKO.png" class="itemimg"><span class="skill-light-string" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></a><br><strong>Cooking</strong><br><span class="skill-level">Level 73</span>
+                              <div class="skill-progress progressbar" data-progress="98.47" style="margin-top:10px"><span style="transform: translate3d(-1.53%, 0px, 0px); transition-duration: 0s;"></span></div>
+                                                            </div>
+                                                              <div class="col-33"><a href="https://farmrpg.com/progress.php?type=Mining" class="skill-icon skill-icon-mining"><img src="Farm%20RPG_files/6728_BiKO.png" class="itemimg"><span class="skill-light-string" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></a><br><strong>Mining</strong><br><span class="skill-level">Level 76</span>
+                                  <div class="skill-progress progressbar" data-progress="70.26" style="margin-top:10px"><span style="transform: translate3d(-29.74%, 0px, 0px); transition-duration: 0s;"></span></div>
+                                                                </div>
+                                                          </div>
+                        </div>
+                      </div>
+                    </div>
+                          </div>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div class="content-block-title">Perks, Mastery &amp; More</div>
+                                                <div class="card">
+                        <div class="card-content">
+                          <div class="list-block">
+                                <ul>
+
+                                              <li>
+                                    <a href="https://farmrpg.com/perks.php" data-view=".view-main" class="item-link close-panel">
+                                    <div class="item-content">
+                    <div class="item-media"><img src="Farm%20RPG_files/icon_perks2_BiKO.png" class="itemimg"></div>
+                                      <div class="item-inner">
+                                        <div class="item-title">Unlock Perks                      <br><span style="font-size: 11px">Unused Points: 53</span>
+                    </div>
+                                        <div class="item-after"><span>19 READY!</span></div>
+                                      </div>
+                                    </div>
+                                    </a>
+                                  </li>
+                                                                  <li>
+                                    <a href="https://farmrpg.com/mastery.php" data-view=".view-main" class="item-link close-panel">
+                                    <div class="item-content">
+                    <div class="item-media"><img src="Farm%20RPG_files/icon_mastery2_BiKO.png" class="itemimg"></div>
+                                      <div class="item-inner">
+                                        <div class="item-title">Mastery Progress<br><span style="font-size: 11px">Rewards from Crops/Fish/Crafts</span></div>
+                                        <div class="item-after"></div>
+                                      </div>
+                                    </div>
+                                    </a>
+                                  </li>
+                                                  <li>
+                                    <a href="https://farmrpg.com/npclevels.php" data-view=".view-main" class="item-link close-panel">
+                                    <div class="item-content">
+                    <div class="item-media"><img src="Farm%20RPG_files/friendship_BiKO.png" class="itemimg"></div>
+                                      <div class="item-inner">
+                                        <div class="item-title">Friendship Levels
+                      <br><span style="font-size: 11px">Make friendships with Townsfolk</span>
+                    </div>
+                                        <div class="item-after"><span style="display:inline-flex;align-items:center;gap:4px;font-size:15px"><img src="Farm%20RPG_files/npc_figure_BiKO.png" alt="" style="width:24px;height:24px;object-fit:contain;flex-shrink:0;border:1px solid teal;border-radius:3px"><span>Star Meerif</span></span></div>
+                                      </div>
+                                    </div>
+                                    </a>
+                                  </li>
+                                                                  <li>
+                    <a href="https://farmrpg.com/daily.php" data-view=".view-main" class="item-link close-panel">
+                    <div class="item-content">
+                      <div class="item-media"><img src="Farm%20RPG_files/icon_chores3_BiKO.png" class="itemimg"></div>
+                      <div class="item-inner">
+                      <div class="item-title">Daily Chores
+                        <br><span style="font-size: 11px">Earn Ancient Coins Daily</span>
+                      </div>
+                      <div class="item-after"><span style="color:#30d611">1 READY!</span></div>
+                      </div>
+                    </div>
+                    </a>
+                    </li>
+                                                                                </ul>
+                           </div>
+                        </div>
+                      </div>
+                                                                    <!-- end main stuff -->
+                            
+                      <div class="content-block-title">Updates &amp; More</div>
+                      <div class="list-block accordion-list recentUpdates recent-updates-accordion-list">
+                        <ul>
+                          <li class="accordion-item accordion-item-expanded home-section-accordion" data-storage-key="hide_recent_update">
+                            <a href="#" class="item-content item-link" aria-controls="recent-update-content" aria-expanded="true">
+                              <div class="item-inner">
+                                <div class="item-title"><i class="fa fa-fw fa-newspaper" aria-hidden="true"></i> Most Recent Update</div>
+                                <div class="item-after" style="font-size:17px">
+                                                                      Dec 18                                                                  </div>
+                              </div>
+                            </a>
+                            <div class="accordion-item-content" id="recent-update-content" style="height: auto;">
+                              <a href="https://farmrpg.com/about.php?id=685" data-view=".view-main" class="item-content item-link close-panel">
+                                <div class="item-inner">
+                                  <div class="item-title">Dec 18, 2026<br><span style="font-size:11px; white-space:normal; display:block">Get ready for some winter fun in Redbrook as our December Event kicks off on 12/20 and runs through 12/31! Enjoy +10% Skill XP, Friendship and Mastery, Frozen Fishing with up to +26% Silver at the Market, Bumble's brand-new Surprise Wheel, Snowball Fights, new seasonal rewards and more!</span></div>
+                                </div>
+                              </a>
+                            </div>
+                          </li>
+                        </ul>
+                      </div>
+                                                          <div class="list-block accordion-list other-stuff-accordion-list">
+                        <ul>
+                          <li class="accordion-item accordion-item-expanded other-stuff-accordion home-section-accordion" data-storage-key="hide_other_stuff">
+                            <a href="#" class="item-content item-link" aria-controls="other-stuff-content" aria-expanded="true">
+                              <div class="item-inner"><div class="item-title"><i class="fa fa-fw fa-users" aria-hidden="true"></i> Community &amp; Resources</div></div>
+                            </a>
+                            <div class="accordion-item-content" id="other-stuff-content" style="height: auto;">
+                      <div class="card other-stuff-card">
+                      <div class="card-content">
+                        <div class="card-content-inner">
+
+                      <div class="other-stuff-row other-stuff-players">
+                        <div class="other-stuff-cell"><a href="https://farmrpg.com/online.php" class="button"><i class="fa fa-fw fa-globe"></i> 3,481 Online</a></div>
+                        <div class="other-stuff-cell"><a href="https://farmrpg.com/members.php?type=new" class="button"><i class="fa fa-fw fa-users"></i> 143 New Today</a></div>
+                        <div class="other-stuff-cell"><a href="https://farmrpg.com/members.php?type=search" class="button"><i class="fa fa-fw fa-search"></i> Find a Player</a></div>
+                      </div>
+
+                      <div class="other-stuff-row other-stuff-events">
+                        <div class="other-stuff-cell"><a href="https://www.facebook.com/FarmRPGcom" class="button external" target="_blank" rel="noopener noreferrer"><i class="fa fa-fw fa-brands fa-facebook"></i> Facebook</a></div>
+                        <div class="other-stuff-cell"><a href="https://discord.farmrpg.com/" class="button external" target="_blank" rel="noopener noreferrer"><i class="fa fa-fw fa-brands fa-discord"></i> Discord</a></div>
+                        <div class="other-stuff-cell"><a href="https://www.reddit.com/r/FarmRPG/" class="button external" target="_blank" rel="noopener noreferrer"><i class="fa fa-fw fa-brands fa-reddit"></i> Reddit</a></div>
+                      </div>
+
+                      <div class="other-stuff-row other-stuff-community">
+                        <div class="other-stuff-cell"><a href="https://farmrpg.com/eventcalendar.php" class="button"><i class="fa fa-fw fa-calendar"></i> Events (3)</a></div>
+                       <div class="other-stuff-cell"><a href="https://buddy.farm/" class="button external" target="_blank" rel="noopener noreferrer"><i class="fa fa-fw fa-database"></i> Buddy Farm</a></div>
+                       <div class="other-stuff-cell"><a href="https://improveloop.com/loop/farmrpg" class="button external" target="_blank" rel="noopener noreferrer"><i class="fa fa-fw fa-lightbulb"></i> Feedback</a></div>
+                      </div>
+
+                      <div class="other-stuff-row other-stuff-settings">
+                                                  <div class="other-stuff-cell"><a href="https://patreon.com/FarmRPG/" class="button external" target="_blank" rel="noopener noreferrer"><i class="fa fa-fw fa-brands fa-patreon"></i> Patreon</a></div>
+                                                    <div class="other-stuff-cell"><a href="#" class="button golight"><i class="fa fa-fw fa-sun"></i> Light Mode</a></div>
+                                                   <div class="other-stuff-cell"><a href="#" class="button togglesnowbtn" aria-pressed="false">
+                           <i class="fa fa-fw fa-toggle-on fasnowon" style="display:none"></i><i class="fa fa-fw fa-toggle-off fasnowoff" style=""></i> Toggle Snow
+                         </a></div>
+                                               </div>
+
+                      <div class="other-stuff-row other-stuff-support">
+                        <div class="other-stuff-cell"><a href="https://farmrpg.com/coc.php" class="button"><i class="fa fa-fw fa-book"></i> Code of Conduct</a></div>
+                        <div class="other-stuff-cell"><a href="https://farmrpg.com/terms.php" class="button"><i class="fa fa-fw fa-asterisk"></i> Terms of Use</a></div>
+                        <div class="other-stuff-cell"><a href="https://farmrpg.com/support.php" class="button"><i class="fa fa-fw fa-circle-question"></i> Game Support</a></div>
+                      </div>
+
+                      </div>
+                      </div>
+                      </div>
+                            </div>
+                          </li>
+                        </ul>
+                      </div>
+
+                                                  <div class="home-credits">
+                              <div>Made with <i class="fa-solid fa-heart" role="img" aria-label="love"></i> by <a href="https://farmrpg.com/members.php?type=staff">humans</a></div>
+                              <div>© 2026 <a href="https://magicandwires.com/" class="external" target="_blank" rel="noopener noreferrer">Magic &amp; Wires, LLC</a></div>
+                              <div class="home-credits-time">Current server time: 9:56 AM - Thursday, December 24</div>
+                            </div>
+                            <p>&nbsp;</p>                    </div>
+                </div>
+            <div data-page="xfarm" data-farm-id="1142482" class="page page-on-center">
+        <div class="page-content pull-to-refresh-content" data-ptr-distance="55">
+
+            <div class="pull-to-refresh-layer">
+            <div class="preloader"></div>
+            <div class="pull-to-refresh-arrow"></div>
+            </div>
+
+            <!-- ******************** -->
+
+            <div class="content-block">
+
+              
+              <div id="farmstatus" style="display: none"></div>
+              <div id="farm" style="display: none">1142482</div>
+
+              <div class="card">
+                  <div class="card-content">
+                    <div class="list-block">
+                      <ul>
+
+                        <li>
+
+                          <div class="item-content">
+                            <div class="item-inner">
+                            <div class="item-title" style="white-space:normal"><i class="fa-solid fa-seedling"></i> Selected Seeds:</div>
+                            <div class="item-after farm-seed-picker">
+                                <select class="seedid inlineinputlg" aria-label="Selected seeds" hidden="">
+                                    <option value="0">Nothing Selected</option>
+                                    <option value="158" data-name="Gold Pepper Seeds" data-ym="1" data-amt="1562" data-icon="/img/items/8301g.png?1" data-grow-time="6s" data-grow-seconds="6" data-crop-label="Gold Pepper">Gold Pepper (1562)</option><option value="12" data-name="Pepper Seeds" data-ym="1" data-amt="5540" data-icon="/img/items/8301.png" data-grow-time="6s" data-grow-seconds="6" data-crop-label="Pepper">Pepper (5540)</option><option value="20" data-name="Carrot Seeds" data-ym="2" data-amt="2592" data-icon="/img/items/8391.PNG" data-grow-time="12s" data-grow-seconds="12" data-crop-label="Carrot">Carrot (2592)</option><option value="160" data-name="Gold Carrot Seeds" data-ym="2" data-amt="1728" data-icon="/img/items/8391g.png" data-grow-time="12s" data-grow-seconds="12" data-crop-label="Gold Carrot">Gold Carrot (1728)</option><option value="162" data-name="Gold Pea Seeds" data-ym="3" data-amt="1668" data-icon="/img/items/8259g.png" data-grow-time="18s" data-grow-seconds="18" data-crop-label="Gold Pea">Gold Pea (1668)</option><option value="28" data-name="Pea Seeds" data-ym="3" data-amt="7652" data-icon="/img/items/8259.PNG" data-grow-time="18s" data-grow-seconds="18" data-crop-label="Pea">Pea (7652)</option><option value="30" data-name="Cucumber Seeds" data-ym="4" data-amt="7696" data-icon="/img/items/5805.png" data-grow-time="24s" data-grow-seconds="24" data-crop-label="Cucumber">Cucumber (7696)</option><option value="190" data-name="Gold Cucumber Seeds" data-ym="4" data-amt="2046" data-icon="/img/items/5805g.png?1" data-grow-time="24s" data-grow-seconds="24" data-crop-label="Gold Cucumber">Gold Cucumber (2046)</option><option value="14" data-name="Eggplant Seeds" data-ym="5" data-amt="7696" data-icon="/img/items/eggplant.png" data-grow-time="30s" data-grow-seconds="30" data-crop-label="Eggplant">Eggplant (7696)</option><option value="352" data-name="Gold Eggplant Seeds" data-ym="5" data-amt="2506" data-icon="/img/items/geggplant.png?1" data-grow-time="30s" data-grow-seconds="30" data-crop-label="Gold Eggplant">Gold Eggplant (2506)</option><option value="32" data-name="Radish Seeds" data-ym="10" data-amt="1414" data-icon="/img/items/radish.png" data-grow-time="1m" data-grow-seconds="60" data-crop-label="Radish">Radish (1414)</option><option value="34" data-name="Onion Seeds" data-ym="15" data-amt="2212" data-icon="/img/items/8317.png" data-grow-time="1m 30s" data-grow-seconds="90" data-crop-label="Onion">Onion (2212)</option><option value="47" data-name="Hops Seeds" data-ym="20" data-amt="96" data-icon="/img/items/8248n.png" data-grow-time="2m" data-grow-seconds="120" data-crop-label="Hops">Hops (96)</option><option value="49" data-name="Potato Seeds" data-ym="25" data-amt="2450" data-icon="/img/items/potato.png" data-grow-time="2m 30s" data-grow-seconds="150" data-crop-label="Potato">Potato (2450)</option><option value="16" data-name="Tomato Seeds" data-ym="30" data-amt="1992" data-icon="/img/items/8290.png" data-grow-time="3m" data-grow-seconds="180" data-crop-label="Tomato">Tomato (1992)</option><option value="51" data-name="Leek Seeds" data-ym="60" data-amt="2810" data-icon="/img/items/8291.png" data-grow-time="6m" data-grow-seconds="360" data-crop-label="Leek">Leek (2810)</option><option value="395" data-name="Mushroom Spores" data-ym="90" data-amt="732" data-icon="/img/items/mushroom.png" data-grow-time="9m" data-grow-seconds="540" data-crop-label="Mushroom">Mushroom (732)</option><option value="1307" data-name="Sugar Cane Seeds" data-ym="90" data-amt="4734" data-icon="/img/items/scane.png" data-grow-time="9m" data-grow-seconds="540" data-crop-label="Sugar Cane">Sugar Cane (4734)</option><option value="729" data-name="Spring Seeds" data-ym="120" data-amt="516" data-icon="/img/items/seeds_spring_farm.png?9" data-grow-time="12m" data-grow-seconds="720" data-crop-label="Spring">Spring (516)</option><option value="60" data-name="Watermelon Seeds" data-ym="120" data-amt="7362" data-icon="/img/items/8293.png" data-grow-time="12m" data-grow-seconds="720" data-crop-label="Watermelon">Watermelon (7362)</option><option value="64" data-name="Corn Seeds" data-ym="240" data-amt="5636" data-icon="/img/items/8288.png" data-grow-time="24m" data-grow-seconds="1440" data-crop-label="Corn">Corn (5636)</option><option value="66" data-name="Cabbage Seeds" data-ym="480" data-amt="4332" data-icon="/img/items/8319-3.png?1" data-grow-time="48m" data-grow-seconds="2880" data-crop-label="Cabbage" selected="selected">Cabbage (4332)</option><option value="410" data-name="Pine Seeds" data-ym="480" data-amt="6666" data-icon="/img/items/cr_t_06.png" data-grow-time="48m" data-grow-seconds="2880" data-crop-label="Pine">Pine (6666)</option><option value="68" data-name="Pumpkin Seeds" data-ym="720" data-amt="1838" data-icon="/img/items/8294.png" data-grow-time="1h 12m" data-grow-seconds="4320" data-crop-label="Pumpkin">Pumpkin (1838)</option><option value="70" data-name="Wheat Seeds" data-ym="1440" data-amt="6558" data-icon="/img/items/8249.png" data-grow-time="2h 24m" data-grow-seconds="8640" data-crop-label="Wheat">Wheat (6558)</option><option value="257" data-name="Broccoli Seeds" data-ym="2880" data-amt="6730" data-icon="/img/items/8757.png" data-grow-time="4h 48m" data-grow-seconds="17280" data-crop-label="Broccoli">Broccoli (6730)</option><option value="255" data-name="Cotton Seeds" data-ym="5760" data-amt="3652" data-icon="/img/items/8311.png" data-grow-time="9h 36m" data-grow-seconds="34560" data-crop-label="Cotton">Cotton (3652)</option><option value="741" data-name="Mega Cotton Seeds" data-ym="5760" data-amt="124" data-icon="/img/items/mcotton.png?1" data-grow-time="9h 36m" data-grow-seconds="34560" data-crop-label="Mega Cotton">Mega Cotton (124)</option><option value="589" data-name="Mega Sunflower Seeds" data-ym="8640" data-amt="1108" data-icon="/img/items/msun.png?2" data-grow-time="14h 24m" data-grow-seconds="51840" data-crop-label="Mega Sunflower">Mega Sunflower (1108)</option><option value="374" data-name="Sunflower Seeds" data-ym="8640" data-amt="672" data-icon="/img/items/sunflower.png" data-grow-time="14h 24m" data-grow-seconds="51840" data-crop-label="Sunflower">Sunflower (672)</option><option value="449" data-name="Beet Seeds" data-ym="12960" data-amt="4470" data-icon="/img/items/2850.png" data-grow-time="21h 36m" data-grow-seconds="77760" data-crop-label="Beet">Beet (4470)</option><option value="588" data-name="Mega Beet Seeds" data-ym="12960" data-amt="1171" data-icon="/img/items/mbeet.png" data-grow-time="21h 36m" data-grow-seconds="77760" data-crop-label="Mega Beet">Mega Beet (1171)</option><option value="631" data-name="Rice Seeds" data-ym="14400" data-amt="2991" data-icon="/img/items/riceplant.png" data-grow-time="1d" data-grow-seconds="86400" data-crop-label="Rice">Rice (2991)</option><option value="238" data-name="Shovel" data-ym="0" data-amt="5010" data-icon="/img/items/5853.png?1">Dig Up (5010 Shovels)</option>                                </select>
+                                <button type="button" class="farm-field farm-seed-open" aria-haspopup="dialog" aria-label="Select seeds. Cabbage (4332)">
+                                    <span>Cabbage (4332)</span><i class="fa-solid fa-chevron-down farm-field-chevron" aria-hidden="true"></i>
+                                </button>
+                                </div>
+                            </div>
+                          </div>
+
+                       </li>
+
+                        <li class="farm-dig-controls" hidden="">
+                          <div class="item-content">
+                            <div class="item-inner">
+                              <div class="item-title farm-dig-label">
+                                <i class="fa-solid fa-shovel" aria-hidden="true"></i>
+                                <span class="farm-dig-hint">Tap crops to select them.</span>
+                              </div>
+                              <button type="button" class="button btnred farm-dig-submit" disabled="disabled">Dig Up (0)</button>
+                            </div>
+                          </div>
+                        </li>
+
+                      </ul>
+                     </div>
+                  </div>
+              </div>
+
+              <!-- ******************** -->
+              <!-- ******************** -->
+              <div id="croparea">  <div class="content-block">
+    <div class="buttons-row">
+      <a href="javascript:;" class="button btnorange harvestallbtn disable-select" data-farm="1142482" style="font-size:11px;line-height:13px;">Harvest All<br>Crops</a>            <a href="javascript:;" class="button btnblue plantallbtn disable-select" data-yis="1" data-farm="1142482" style="font-size:11px;line-height:13px;">Plant All<br>Selected</a>
+                      <a href="#" class="button btnpurple drinkgjbtnnc" data-left="14" data-farm="1142482" style="font-size:11px;line-height:13px;" onclick="$(this).attr('disabled',true)">GJ (6.6<span style="color:gray;font-weight:bold;margin-left:2px">K</span>)<br>14 Left Today</a>
+                </div>
+  </div>
+
+    <span id="pbzone"><div class="progressbar" id="xpprogress" data-progress="0"><span style="transform: translate3d(-100%, 0px, 0px); transition-duration: 0s;"></span></div></span>
+
+  
+      <div id="crops" style=" padding-bottom:20px; background-image:url('/img/items/dirt_dark.png');background-size:cover; border-bottom: 1px solid black">
+            <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c11" data-id="19682100728" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i11 harvest harvest11" style="opacity:1;--crop-sway-duration:5200ms;--crop-sway-delay:-0ms"><div class="c-progress-bar pbp11"><span class="c-progress-bar-fill pb11" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c12" data-id="19682100729" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i12 harvest harvest12" style="opacity:1;--crop-sway-duration:5822ms;--crop-sway-delay:-797ms"><div class="c-progress-bar pbp12"><span class="c-progress-bar-fill pb12" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c13" data-id="19682100730" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i13 harvest harvest13" style="opacity:1;--crop-sway-duration:6444ms;--crop-sway-delay:-1765ms"><div class="c-progress-bar pbp13"><span class="c-progress-bar-fill pb13" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c14" data-id="19682100731" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i14 harvest harvest14" style="opacity:1;--crop-sway-duration:7066ms;--crop-sway-delay:-2904ms"><div class="c-progress-bar pbp14"><span class="c-progress-bar-fill pb14" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c21" data-id="19682100732" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i21 harvest harvest21" style="opacity:1;--crop-sway-duration:5688ms;--crop-sway-delay:-3117ms"><div class="c-progress-bar pbp21"><span class="c-progress-bar-fill pb21" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c22" data-id="19682100733" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i22 harvest harvest22" style="opacity:1;--crop-sway-duration:6310ms;--crop-sway-delay:-4322ms"><div class="c-progress-bar pbp22"><span class="c-progress-bar-fill pb22" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c23" data-id="19682100734" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i23 harvest harvest23" style="opacity:1;--crop-sway-duration:6932ms;--crop-sway-delay:-5698ms"><div class="c-progress-bar pbp23"><span class="c-progress-bar-fill pb23" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c24" data-id="19682100735" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i24 harvest harvest24" style="opacity:1;--crop-sway-duration:5554ms;--crop-sway-delay:-5326ms"><div class="c-progress-bar pbp24"><span class="c-progress-bar-fill pb24" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c31" data-id="19682100736" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i31 harvest harvest31" style="opacity:1;--crop-sway-duration:6176ms;--crop-sway-delay:-592ms"><div class="c-progress-bar pbp31"><span class="c-progress-bar-fill pb31" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c32" data-id="19682100737" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i32 harvest harvest32" style="opacity:1;--crop-sway-duration:6798ms;--crop-sway-delay:-1583ms"><div class="c-progress-bar pbp32"><span class="c-progress-bar-fill pb32" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c33" data-id="19682100738" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i33 harvest harvest33" style="opacity:1;--crop-sway-duration:5420ms;--crop-sway-delay:-2005ms"><div class="c-progress-bar pbp33"><span class="c-progress-bar-fill pb33" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c34" data-id="19682100739" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i34 harvest harvest34" style="opacity:1;--crop-sway-duration:6042ms;--crop-sway-delay:-3063ms"><div class="c-progress-bar pbp34"><span class="c-progress-bar-fill pb34" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c41" data-id="19682100740" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i41 harvest harvest41" style="opacity:1;--crop-sway-duration:6664ms;--crop-sway-delay:-4291ms"><div class="c-progress-bar pbp41"><span class="c-progress-bar-fill pb41" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c42" data-id="19682100741" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i42 harvest harvest42" style="opacity:1;--crop-sway-duration:5286ms;--crop-sway-delay:-4128ms"><div class="c-progress-bar pbp42"><span class="c-progress-bar-fill pb42" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c43" data-id="19682100742" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i43 harvest harvest43" style="opacity:1;--crop-sway-duration:5908ms;--crop-sway-delay:-5423ms"><div class="c-progress-bar pbp43"><span class="c-progress-bar-fill pb43" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c44" data-id="19682100743" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i44 harvest harvest44" style="opacity:1;--crop-sway-duration:6530ms;--crop-sway-delay:-359ms"><div class="c-progress-bar pbp44"><span class="c-progress-bar-fill pb44" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c51" data-id="19682100744" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i51 harvest harvest51" style="opacity:1;--crop-sway-duration:7152ms;--crop-sway-delay:-1373ms"><div class="c-progress-bar pbp51"><span class="c-progress-bar-fill pb51" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c52" data-id="19682100745" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i52 harvest harvest52" style="opacity:1;--crop-sway-duration:5774ms;--crop-sway-delay:-1899ms"><div class="c-progress-bar pbp52"><span class="c-progress-bar-fill pb52" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c53" data-id="19682100746" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i53 harvest harvest53" style="opacity:1;--crop-sway-duration:6396ms;--crop-sway-delay:-2980ms"><div class="c-progress-bar pbp53"><span class="c-progress-bar-fill pb53" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c54" data-id="19682100747" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i54 harvest harvest54" style="opacity:1;--crop-sway-duration:7018ms;--crop-sway-delay:-4231ms"><div class="c-progress-bar pbp54"><span class="c-progress-bar-fill pb54" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c61" data-id="19682100748" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i61 harvest harvest61" style="opacity:1;--crop-sway-duration:5640ms;--crop-sway-delay:-4173ms"><div class="c-progress-bar pbp61"><span class="c-progress-bar-fill pb61" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c62" data-id="19682100749" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i62 harvest harvest62" style="opacity:1;--crop-sway-duration:6262ms;--crop-sway-delay:-5491ms"><div class="c-progress-bar pbp62"><span class="c-progress-bar-fill pb62" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c63" data-id="19682100750" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i63 harvest harvest63" style="opacity:1;--crop-sway-duration:6884ms;--crop-sway-delay:-96ms"><div class="c-progress-bar pbp63"><span class="c-progress-bar-fill pb63" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c64" data-id="19682100751" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i64 harvest harvest64" style="opacity:1;--crop-sway-duration:5506ms;--crop-sway-delay:-831ms"><div class="c-progress-bar pbp64"><span class="c-progress-bar-fill pb64" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c71" data-id="19682100752" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i71 harvest harvest71" style="opacity:1;--crop-sway-duration:6128ms;--crop-sway-delay:-1764ms"><div class="c-progress-bar pbp71"><span class="c-progress-bar-fill pb71" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c72" data-id="19682100753" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i72 harvest harvest72" style="opacity:1;--crop-sway-duration:6750ms;--crop-sway-delay:-2868ms"><div class="c-progress-bar pbp72"><span class="c-progress-bar-fill pb72" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c73" data-id="19682100754" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i73 harvest harvest73" style="opacity:1;--crop-sway-duration:5372ms;--crop-sway-delay:-3019ms"><div class="c-progress-bar pbp73"><span class="c-progress-bar-fill pb73" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c74" data-id="19682100755" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i74 harvest harvest74" style="opacity:1;--crop-sway-duration:5994ms;--crop-sway-delay:-4189ms"><div class="c-progress-bar pbp74"><span class="c-progress-bar-fill pb74" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c81" data-id="19682100756" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i81 harvest harvest81" style="opacity:1;--crop-sway-duration:6616ms;--crop-sway-delay:-5530ms"><div class="c-progress-bar pbp81"><span class="c-progress-bar-fill pb81" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c82" data-id="19682100757" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i82 harvest harvest82" style="opacity:1;--crop-sway-duration:5238ms;--crop-sway-delay:-5096ms"><div class="c-progress-bar pbp82"><span class="c-progress-bar-fill pb82" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c83" data-id="19682100758" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i83 harvest harvest83" style="opacity:1;--crop-sway-duration:5860ms;--crop-sway-delay:-644ms"><div class="c-progress-bar pbp83"><span class="c-progress-bar-fill pb83" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c84" data-id="19682100759" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i84 harvest harvest84" style="opacity:1;--crop-sway-duration:6482ms;--crop-sway-delay:-1601ms"><div class="c-progress-bar pbp84"><span class="c-progress-bar-fill pb84" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c91" data-id="19682100760" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i91 harvest harvest91" style="opacity:1;--crop-sway-duration:7104ms;--crop-sway-delay:-2727ms"><div class="c-progress-bar pbp91"><span class="c-progress-bar-fill pb91" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c92" data-id="19682100761" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i92 harvest harvest92" style="opacity:1;--crop-sway-duration:5726ms;--crop-sway-delay:-2983ms"><div class="c-progress-bar pbp92"><span class="c-progress-bar-fill pb92" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c93" data-id="19682100762" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i93 harvest harvest93" style="opacity:1;--crop-sway-duration:6348ms;--crop-sway-delay:-4176ms"><div class="c-progress-bar pbp93"><span class="c-progress-bar-fill pb93" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c94" data-id="19682100763" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i94 harvest harvest94" style="opacity:1;--crop-sway-duration:6970ms;--crop-sway-delay:-5541ms"><div class="c-progress-bar pbp94"><span class="c-progress-bar-fill pb94" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c101" data-id="19682100764" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i101 harvest harvest101" style="opacity:1;--crop-sway-duration:5592ms;--crop-sway-delay:-5211ms"><div class="c-progress-bar pbp101"><span class="c-progress-bar-fill pb101" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c102" data-id="19682100765" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i102 harvest harvest102" style="opacity:1;--crop-sway-duration:6214ms;--crop-sway-delay:-428ms"><div class="c-progress-bar pbp102"><span class="c-progress-bar-fill pb102" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c103" data-id="19682100766" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i103 harvest harvest103" style="opacity:1;--crop-sway-duration:6836ms;--crop-sway-delay:-1408ms"><div class="c-progress-bar pbp103"><span class="c-progress-bar-fill pb103" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c104" data-id="19682100767" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i104 harvest harvest104" style="opacity:1;--crop-sway-duration:5458ms;--crop-sway-delay:-1872ms"><div class="c-progress-bar pbp104"><span class="c-progress-bar-fill pb104" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                  <div class="row no-gutter" style="height:50px;padding-top:10px">
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c111" data-id="19682100768" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i111 harvest harvest111" style="opacity:1;--crop-sway-duration:6080ms;--crop-sway-delay:-2918ms"><div class="c-progress-bar pbp111"><span class="c-progress-bar-fill pb111" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c112" data-id="19682100769" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i112 harvest harvest112" style="opacity:1;--crop-sway-duration:6702ms;--crop-sway-delay:-4135ms"><div class="c-progress-bar pbp112"><span class="c-progress-bar-fill pb112" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c113" data-id="19682100770" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i113 harvest harvest113" style="opacity:1;--crop-sway-duration:5324ms;--crop-sway-delay:-4014ms"><div class="c-progress-bar pbp113"><span class="c-progress-bar-fill pb113" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+        <div class="col-25"><img src="Farm%20RPG_files/8319-3_BiKO.png" alt="Cabbage" data-pb="c114" data-id="19682100771" data-item-id="66" data-seconds="-20181" class="cropitem itemimg i114 harvest harvest114" style="opacity:1;--crop-sway-duration:5946ms;--crop-sway-delay:-5297ms"><div class="c-progress-bar pbp114"><span class="c-progress-bar-fill pb114" style="width: 100%; background-color: lime; transform-origin: left center 0px; transform: scaleX(1);"></span></div></div>
+      </div>
+                </div>
+
+  
+</div>
+                <div class="card">
+    <div class="card-content">
+      <div class="list-block">
+      <ul>
+
+        
+        <li class="veggie-juice-controls">
+        <div class="item-content">
+          <div class="item-media"><a href="https://farmrpg.com/item.php?id=1437"><img src="Farm%20RPG_files/8879_BiKO.png" class="itemimg"></a></div>
+          <div class="item-inner">
+          <div class="item-title">Drink Veg Juice (<span class="veggie-juice-count">6105</span>)<br>
+          <span style="font-size: 11px">Cuts remaining grow time by <strong>20%</strong></span>
+          </div>
+          <div class="item-after">
+                <input type="number" value="10" min="1" max="6105" step="1" required="" aria-label="Veggie Juice quantity" class="drinkamt inlineinputsm">&nbsp;&nbsp;
+                <button type="button" class="button usevjuicebtnnc" data-farm="1142482">GO</button>
+              </div>
+          </div>
+        </div>
+      </li>
+        
+        
+                <li>
+          <a href="https://farmrpg.com/store.php?from=farm&amp;id=1142482" data-view=".view-main" class="item-link close-panel">
+            <div class="item-content">
+              <div class="item-media"><img src="Farm%20RPG_files/store-snow_BiKO.png" class="itemimg"></div>
+              <div class="item-inner">
+                <div class="item-title">Buy more Seeds
+                <br><span style="font-size: 11px">From the Country Store in Town</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </li>
+        
+      </ul>
+     </div>
+    </div>
+  </div>
+    <div id="enable-harvest-animations" style="display:none" data-enabled="1"></div>
+              <div id="croparea_holding" style="display:none"></div>
+              <!-- ******************** -->
+              <!-- ******************** -->
+
+                            <div class="content-block-title">Around Your Farm</div>
+              <div class="card">
+                <div class="card-content">
+
+                <div class="list-block">
+                  <ul>
+
+                                        <li>
+                      <a href="https://farmrpg.com/coop.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                      <div class="item-content">
+                        <div class="item-media"><img src="Farm%20RPG_files/coop-snow_BiKO.png" class="itemimg"></div>
+                        <div class="item-inner">
+                        <div class="item-title">Chicken Coop<br><span style="font-size: 11px">Add chickens to produce eggs daily</span></div>
+                                                </div>
+                      </div>
+                      </a>
+                    </li>
+                                              <li>
+                        <a href="https://farmrpg.com/pasture.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/pasture-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Cow Pasture<br><span style="font-size: 11px">Add cows to produce milk daily</span></div>
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/pigpen.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/pigpen-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Pig Pen<br><span style="font-size: 11px">Add pigs and fatten them up</span></div>
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/storehouse.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/inventory-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Storehouse<br><span style="font-size: 11px">Work to increase max inventory</span></div>
+                                                  </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/farmhouse.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/farmhouse-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Farmhouse<br><span style="font-size: 11px">Rest to increase max stamina</span></div>
+                                                  </div>
+                        </div>
+                        </a>
+                      </li>
+                                            <li>
+                      <a href="https://farmrpg.com/pen.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                      <div class="item-content">
+                        <div class="item-media"><img src="Farm%20RPG_files/pen-snow_BiKO.png" class="itemimg"></div>
+                        <div class="item-inner">
+                        <div class="item-title">Raptor Pen<br><span style="font-size: 11px">Raise Raptors to hunt daily</span></div>
+                                                </div>
+                      </div>
+                      </a>
+                    </li>
+                                            <li>
+                      <a href="https://farmrpg.com/roombasnest.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                      <div class="item-content">
+                        <div class="item-media"><img src="Farm%20RPG_files/roombas_nest-snow_BiKO.png" class="itemimg"></div>
+                        <div class="item-inner">
+                        <div class="item-title">Roomba's Nest<br><span style="font-size: 11px">Automates some daily tasks</span></div>
+
+                        <div class="item-after"><span style="font-size: 11px;color:red">0 / 250 Energy<br><i class="fa-solid fa-battery-empty"></i> 0%</span></div>                        </div>
+                      </div>
+                      </a>
+                    </li>
+                                        <li>
+                    <a href="https://farmrpg.com/cellar.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                    <div class="item-content">
+                      <div class="item-media"><img src="Farm%20RPG_files/cellar-snow_BiKO.png" class="itemimg"></div>
+                      <div class="item-inner">
+                      <div class="item-title">Wine Cellar<br><span style="font-size: 11px">Store Wine to increase value</span></div>
+                                            </div>
+                    </div>
+                    </a>
+                  </li>
+                                      <li>
+                    <a href="https://farmrpg.com/hab.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                    <div class="item-content">
+                      <div class="item-media"><img src="Farm%20RPG_files/worm-snow_BiKO.png" class="itemimg"></div>
+                      <div class="item-inner">
+                      <div class="item-title">Worm Habitat<br><span style="font-size: 11px">Produces bait hourly</span></div>
+
+                                              </div>
+                    </div>
+                    </a>
+                  </li>
+                                              <li>
+                        <a href="https://farmrpg.com/orchard.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/orchard-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Orchard<br><span style="font-size: 11px">Plant trees to produce fruit daily</span></div>
+
+                                                      </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/troutfarm.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/troutfarm-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Trout / Bait Farm<br><span style="font-size: 11px">Produces Trout &amp; Bait daily</span></div>
+
+                                                      </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/vineyard.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/vineyard-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Vineyard<br><span style="font-size: 11px">Grow grapes for wine making</span></div>
+
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/sawmill.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/sawmill-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Sawmill<br><span style="font-size: 11px">Produces Boards/Wood hourly</span></div>
+
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/ironworks.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/ironworks-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Ironworks<br><span style="font-size: 11px">Produces Iron/Nails every 3 mins</span></div>
+
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/steelworks.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/steelworks-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Steelworks<br><span style="font-size: 11px">Produces Steel/Wire hourly</span></div>
+
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/hayfield.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/hay-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Hay Field<br><span style="font-size: 11px">Produces Straw every 10 mins</span></div>
+
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/quarry.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/quarry-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Quarry<br><span style="font-size: 11px">Stone/Gems every 10 mins</span></div>
+
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/flourmill.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/mill2-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Flour Mill<br><span style="font-size: 11px">Produces Flour from Wheat</span></div>
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/feedmill.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/mill1-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Feed Mill<br><span style="font-size: 11px">Produces Feed from Crops</span></div>
+                          <div class="item-after"><span style="font-size: 11px">73,610 Feed<br>Processing</span></div>                          </div>
+                        </div>
+                        </a>
+                      </li>
+                                              <li>
+                        <a href="https://farmrpg.com/sugarmill.php?id=1142482" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/mill3-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Sugar Cane Mill<br><span style="font-size: 11px">Produces Unrefined Sugar</span></div>
+
+                                                    </div>
+                        </div>
+                        </a>
+                      </li>
+                                          <li>
+                    <a href="https://farmrpg.com/fishing.php?id=2&amp;from=farm" data-view=".view-main" class="item-link close-panel">
+                    <div class="item-content">
+                      <div class="item-media"><img src="Farm%20RPG_files/pond-snow_BiKO.png" class="itemimg"></div>
+                      <div class="item-inner">
+                      <div class="item-title">Farm Pond<br><span style="font-size: 11px">Your own private fishing hole</span></div>
+                      </div>
+                    </div>
+                    </a>
+                  </li>
+                                            <li>
+                      <a href="https://farmrpg.com/workshop.php" data-view=".view-main" class="item-link close-panel">
+                      <div class="item-content">
+                        <div class="item-media"><img src="Farm%20RPG_files/workshop-snow_BiKO.png" class="itemimg"></div>
+                        <div class="item-inner">
+                        <div class="item-title">Workshop<br><span style="font-size: 11px">Craft new items to collect or sell</span></div>
+                        </div>
+                      </div>
+                      </a>
+                    </li>
+                                              <li>
+                        <a href="https://farmrpg.com/area.php?id=7" data-view=".view-main" class="item-link close-panel">
+                        <div class="item-content">
+                          <div class="item-media"><img src="Farm%20RPG_files/trees-snow_BiKO.png" class="itemimg"></div>
+                          <div class="item-inner">
+                          <div class="item-title">Forest<br><span style="font-size: 11px">Your own private land</span></div>
+                          </div>
+                        </div>
+                        </a>
+                      </li>
+                        
+                  </ul>
+                </div>
+
+                </div>
+              </div>
+                    
+
+
+              <div class="content-block-title">Expand Farm</div>
+                            <div class="card">
+                <div class="card-content">
+                  <div class="list-block">
+                        <ul>
+                                                    <li>
+                            <a href="#" data-view=".view-main" class="item-link close-panel addfarmrowbtn" data-farm="1142482">
+                            <div class="item-content">
+                              <div class="item-media"><img src="Farm%20RPG_files/farmland-snow_BiKO.png" class="itemimg"></div>
+                              <div class="item-inner">
+                                                                <div class="item-title">Grow more crops                                  <br><span style="font-size: 11px">Adds another row of crops</span>
+                                                                      <br><span style="font-size: 11px" title="251,249,388,345 of 1,000,000,000,000 Silver">251.2<span style="color:gray;font-weight:bold;margin-left:2px">B</span> of 1.0<span style="color:gray;font-weight:bold;margin-left:2px">T</span> Silver</span>
+                                    <div class="progressbar" data-progress="25.1249388345" style="height:3px;max-width:120px;margin-top:4px" aria-hidden="true"><span style="transform: translate3d(-74.8751%, 0px, 0px); transition-duration: 0s;"></span></div>
+                                                                  </div>
+                                <div class="item-after" style="flex-direction:column;align-items:flex-end;max-height:none">
+                                  <span style="display:flex;align-items:center">1.0<span style="color:gray;font-weight:bold;margin-left:2px">T</span> <img src="Farm%20RPG_files/silver_17_BiKO.png" alt="Silver" style="width:17px;height:17px;margin-left:4px"></span>
+                                                                  </div>
+                                                              </div>
+                            </div>
+                            </a>
+                          </li>
+                                                    <li>
+                            <a href="https://farmrpg.com/wiki.php?page=Beta+Testing" data-view=".view-main" class="item-link close-panel" data-farm="1142482">
+                            <div class="item-content">
+                              <div class="item-media"><img src="Farm%20RPG_files/duckpond-snow_BiKO.png" class="itemimg"></div>
+                              <div class="item-inner">
+                                <div class="item-title">Add a Duck Pond<br><span style="font-size: 11px">Ducks lay eggs daily</span></div>
+                                <div class="item-after">IN BETA</div>
+                              </div>
+                            </div>
+                            </a>
+                          </li>
+                                                            <li>
+                                <a href="https://farmrpg.com/supply.php?scrollTo=perk151" data-view=".view-main" class="item-link close-panel">
+                                <div class="item-content">
+                                  <div class="item-media"><img src="Farm%20RPG_files/vat_BiKO.png" class="itemimg"></div>
+                                  <div class="item-inner">
+                                    <div class="item-title">Add Grape Juice Vat<br><span style="font-size: 11px">Bulk Use Grape Juice</span></div>
+                                    <div class="item-after">Farm Supply</div>
+                                  </div>
+                                </div>
+                                </a>
+                              </li>
+                                                            <li>
+                                <a href="https://farmrpg.com/supply.php" data-view=".view-main" class="item-link close-panel" data-farm="1142482">
+                                <div class="item-content">
+                                  <div class="item-media"><img src="Farm%20RPG_files/supply-snow_BiKO.png" class="itemimg"></div>
+                                  <div class="item-inner">
+                                    <div class="item-title">Farm Supply<br><span style="font-size: 11px">Upgrade &amp; Improve your farm</span></div>
+                                    <div class="item-after"></div>
+                                  </div>
+                                </div>
+                                </a>
+                              </li>
+
+                              <li>
+                                <a href="https://farmrpg.com/farmsettings.php?id=1142482" data-view=".view-main" class="item-link close-panel no-animation" data-farm="1142482">
+                                <div class="item-content">
+                                  <div class="item-media"><img src="Farm%20RPG_files/farm2-snow_BiKO.png" class="itemimg"></div>
+                                  <div class="item-inner">
+                                    <div class="item-title">Farm Settings<br><span style="font-size: 11px">Change farm name, etc.</span></div>
+                                    <div class="item-after"></div>
+                                  </div>
+                                </div>
+                                </a>
+                              </li>
+
+                        </ul>
+                   </div>
+                </div>
+              </div>
+
+
+                              <div class="content-block-title">Prune Juice</div>
+                <div class="card">
+                  <div class="card-content">
+                    <div class="list-block disable-select">
+                    <ul>
+                      <li>
+                      <a href="#" data-view=".view-main" class="item-link close-panel">
+                      <div class="item-content disabled">
+                        <div class="item-media"><img src="Farm%20RPG_files/prunejuice_BiKO.png" class="itemimg"></div>
+                        <div class="item-inner">
+                        <div class="item-title">Drink a Prune Juice
+                          <br><span style="font-size: 11px">Resets Grape Juice uses for the day<br>You still have Grape Juice uses left!</span>
+                        </div>
+                        <div class="item-after">14</div>
+                        </div>
+                      </div>
+                      </a>
+                      </li>
+                    </ul>
+                    </div>
+                  </div>
+                </div>
+                
+              <p>&nbsp;</p>
+              <p>&nbsp;</p>
+              <p>&nbsp;</p>
+
+            </div>
+
+            <!-- ******************** -->
+
+        </div>
+    </div></div>
+
+            <div class="toolbar disable-select" id="bottom" style="height:55px">
+    <div class="toolbar-inner" style="">
+<div style="position: relative; height: 50px; display: block; width: 100%;">
+        <div class="disable-select statszone" style="position: absolute; top: 0; left: 0; width: 100%; font-size: 11.5px; padding: 10px; height: 50px;" id="statszone_tracker">        <div class="aqp active" style="bottom: -77.5167px; opacity: 0;" data-minimized="true">
+
+    <div onclick="minTracker()" style="
+        width: 100%;
+        height: 19px;
+        cursor: pointer;
+        font-size: 16px;
+        text-align: center;
+        opacity: 0.5;
+    "><i class="fa-solid fa-horizontal-rule"></i> <i class="fa-regular fa-chevron-down"></i> <i class="fa-solid fa-horizontal-rule"></i></div>
+
+    <div style="margin-bottom: 5px; white-space: nowrap;">
+    <span><a href="https://farmrpg.com/bank.php"><img src="Farm%20RPG_files/silver_17_002_BiKO.png" alt="Silver" style="width:16px;vertical-align:middle;margin-right:1px"><strong>251,249,388,345</strong></a> &nbsp;</span>
+    <span><a href="https://farmrpg.com/gold.php"><img src="Farm%20RPG_files/gold_17_BiKO.png" alt="Gold" style="width:16px;vertical-align:middle;margin-right:1px"><strong>73</strong></a> &nbsp;</span>
+        <span><a href="https://farmrpg.com/town.php"><img src="Farm%20RPG_files/ac_17_BiKO.png" style="width:16px;vertical-align:middle;margin-right:1px"><strong>4,280</strong></a> &nbsp;</span> <hr>
+    </div>
+    <a href="https://farmrpg.com/quest.php?id=0">
+    <div style="display: grid; grid-template-columns: repeat(3, auto); gap: 2px 8px;">
+
+    <strong>You are not tracking anything right now! </strong>
+    
+    </div>
+  </a>
+    </div>
+
+    </div>
+        <div class="disable-select statszone" style="position: absolute; top: 0; left: 0; width: 100%; font-size: 11.5px; padding: 10px; padding-top: 2px; height: 50px;" id="statszone_main">    <div style="display: inline-block; text-align: center; margin-left: 0;">
+        <div style="margin:0;font-size:11.5px;padding-top: 17px;">
+
+  <span><a href="https://farmrpg.com/bank.php"><img src="Farm%20RPG_files/silver_17_002_BiKO.png" alt="Silver" style="width:16px;vertical-align:middle;margin-right:1px"><strong>251,249,388,345</strong></a> &nbsp;</span>
+  <span><a href="https://farmrpg.com/gold.php"><img src="Farm%20RPG_files/gold_17_BiKO.png" alt="Gold" style="width:16px;vertical-align:middle;margin-right:1px"><strong>73</strong></a> &nbsp;</span>
+    <span><a href="https://farmrpg.com/town.php"><img src="Farm%20RPG_files/ac_17_BiKO.png" style="width:16px;vertical-align:middle;margin-right:1px"><strong>4,280</strong></a> &nbsp;</span>
+</div>
+</div>
+    </div>
+            
+        </div>
+                    <div class="footer-btn-row">
+                <a href="https://farmrpg.com/index.php" id="homebtn" class="button footer-btn" title="Home" oncontextmenu="return false;" draggable="false"><i class="fa-solid fa-home fa-fw" title="Home"></i></a>
+                <a href="https://farmrpg.com/x" id="mealsbtn" class="button footer-btn" title="Meals"><i class="fa-solid fa-pot-food fa-fw" title="Meals"></i></a>                                    <a href="https://farmrpg.com/x" data-panel="right" onclick="$(this).removeAttr('style');" id="openchatbtn" class="button open-panel footer-btn" title="Chat"><i class="fa-solid fa-comments fa-fw" title="Chat"></i></a>
+                                </div>
+            
+    </div>
+</div>
+            <div class="picker-modal meal-picker">
+              <div class="toolbar meal-picker-toolbar">
+                <div class="toolbar-inner">
+                  <div class="left"><strong id="quick-meals-title">Consume a meal</strong></div>
+                  <div class="right">
+                    <span id="quick-meals-display-actions">
+                      <a href="#" id="organize-quick-meals" title="Organize Quick Meals">
+                        <i class="fa-solid fa-sliders"></i>
+                      </a>
+                      &nbsp;&nbsp;
+                      <a href="#" id="refresh-quick-meals">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                      </a>
+                      &nbsp;&nbsp;
+
+                                        <a href="#" id="triplecookie-quick-meals">
+                     <i class="fa-solid fa-cookie"></i>
+                    </a>
+                    &nbsp;&nbsp;
+                                        </span>
+                    <a href="#" id="done-organize-quick-meals" style="display:none">Done</a>
+                    <span id="quick-meals-close-spacing" style="display:none">&nbsp;&nbsp;</span>
+                    <a href="#" class="close-picker">
+                      <i class="fa-solid fa-xmark"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="picker-modal-inner">
+                <div class="content-block" id="meal-picker-content">
+                  <div style="text-align:center"><div class="preloader"></div></div>
+                </div>
+                <a href="https://farmrpg.com/x" id="closemealsbtn" class="button close-panel-btn">Close Panel</a>
+              </div>
+            </div>
+                    </div>
+    </div>
+
+    
+    <div id="android-local-crop-alarms" hidden="" data-enabled="0" inert=""></div>
+        <div id="notification-policy-config" hidden="" data-user-id="1159230" data-csrf="cf2169fa94fcef45c118ee93eda06c3bdb5826f97df486c45063977be153356e" inert=""></div>
+            <div id="logged_in_username" style="display:none" inert="">CyberManiac</div>
+    <div id="logged_in_userid" style="display:none" inert="">1159230</div>
+    <div id="is_beta" style="display:none" inert="">0</div>
+    <div id="dark_mode" style="display:none" inert="">1</div>
+    <div id="music" style="display:none" inert="">0</div>
+    <div id="chat" style="display:none" inert="">1</div>
+    <div id="harvest_animations" style="display:none" inert="">1</div>
+    <div id="themelightdarksync" style="display:none" inert="">0</div>
+
+    
+    <script inert="">
+      /*
+        === begin absolutely real mailbox passwords ===
+        ace in the hole
+        best game yes
+        thom york
+        farm rpg is life
+        the cake is a lie
+        ff6 is the best ff
+        interceptor
+        hackermans
+        do you believe this?
+        === end absolutely real mailbox passwords ===
+      */
+    </script>
+
+    <div id="tempdiv" style="display: none" inert=""></div>
+
+    <script type="text/javascript" src="Farm%20RPG_files/framework7.min_BiKO.js" inert=""></script>
+    <script type="text/javascript" src="Farm%20RPG_files/framework7.bbfix_BiKO.js" inert=""></script>
+
+    <script src="Farm%20RPG_files/jquery.min_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/clipboard.min_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/snowfall.jquery.min_BiKO.js" inert=""></script>
+        <script src="Farm%20RPG_files/chat-mentions_BiKO.js" inert=""></script>
+    <script id="farm-app-script" data-signed-in="1" data-cache-version="1564" type="text/javascript" src="Farm%20RPG_files/index-app_BiKO.htm" inert=""></script>
+    <script src="Farm%20RPG_files/minigame-save_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/tapper_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/cornrpg-engine_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/cornrpg_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/abw-data_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/abw-engine_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/abw_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/push-toasts_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/push-settings-guard_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/push_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/buddy-ski-engine_BiKO.js" inert=""></script>
+    <script src="Farm%20RPG_files/buddy-ski-away_BiKO.js" inert=""></script>
+    <!--<script src="https://cdn.jsdelivr.net/npm/luxon@3.0.3/build/global/luxon.min.js" integrity="sha256-RH4TKnKcKyde0s2jc5BW3pXZl/5annY3fcZI9VrV5WQ=" crossorigin="anonymous"></script>-->
+    <script src="Farm%20RPG_files/luxon.min_BiKO.js" inert=""></script>
+
+        
+
+<div class="popup farm-seed-popup remove-on-close modal-in" role="dialog" aria-label="Select Seeds" style="display: block;">
+			<div class="view"><div class="pages"><div class="page navbar-fixed">
+				<div class="navbar"><div class="navbar-inner">
+					<div class="left"><a href="#" class="link close-popup" role="button">Close</a></div>
+					<div class="center" style="left: -250px;">Select Seeds</div>
+				</div></div>
+				<div class="page-content"><div class="list-block"><ul><li><button type="button" class="item-content farm-seed-option" aria-label="Nothing Selected" aria-pressed="false" tabindex="-1"><span class="item-inner"><span class="item-title">Nothing Selected</span><span class="item-after"><span class="farm-seed-time"></span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Gold Pepper, 1562 seeds available, grows in 6 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8301g_BiKO.png"><span class="item-title">Gold Pepper (1562)</span><span class="item-after"><span class="farm-seed-time">6s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Pepper, 5540 seeds available, grows in 6 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8301_BiKO.png"><span class="item-title">Pepper (5540)</span><span class="item-after"><span class="farm-seed-time">6s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Carrot, 2592 seeds available, grows in 12 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8391_BiKO.PNG"><span class="item-title">Carrot (2592)</span><span class="item-after"><span class="farm-seed-time">12s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Gold Carrot, 1728 seeds available, grows in 12 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8391g_BiKO.png"><span class="item-title">Gold Carrot (1728)</span><span class="item-after"><span class="farm-seed-time">12s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Gold Pea, 1668 seeds available, grows in 18 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8259g_BiKO.png"><span class="item-title">Gold Pea (1668)</span><span class="item-after"><span class="farm-seed-time">18s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Pea, 7652 seeds available, grows in 18 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8259_BiKO.PNG"><span class="item-title">Pea (7652)</span><span class="item-after"><span class="farm-seed-time">18s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Cucumber, 7696 seeds available, grows in 24 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/5805_BiKO.png"><span class="item-title">Cucumber (7696)</span><span class="item-after"><span class="farm-seed-time">24s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Gold Cucumber, 2046 seeds available, grows in 24 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/5805g_BiKO.png"><span class="item-title">Gold Cucumber (2046)</span><span class="item-after"><span class="farm-seed-time">24s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Eggplant, 7696 seeds available, grows in 30 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/eggplant_BiKO.png"><span class="item-title">Eggplant (7696)</span><span class="item-after"><span class="farm-seed-time">30s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Gold Eggplant, 2506 seeds available, grows in 30 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/geggplant_BiKO.png"><span class="item-title">Gold Eggplant (2506)</span><span class="item-after"><span class="farm-seed-time">30s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Radish, 1414 seeds available, grows in 1 minute" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/radish_BiKO.png"><span class="item-title">Radish (1414)</span><span class="item-after"><span class="farm-seed-time">1m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Onion, 2212 seeds available, grows in 1 minute, 30 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8317_BiKO.png"><span class="item-title">Onion (2212)</span><span class="item-after"><span class="farm-seed-time">1m 30s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Hops, 96 seeds available, grows in 2 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8248n_BiKO.png"><span class="item-title">Hops (96)</span><span class="item-after"><span class="farm-seed-time">2m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Potato, 2450 seeds available, grows in 2 minutes, 30 seconds" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/potato_BiKO.png"><span class="item-title">Potato (2450)</span><span class="item-after"><span class="farm-seed-time">2m 30s</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Tomato, 1992 seeds available, grows in 3 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8290_BiKO.png"><span class="item-title">Tomato (1992)</span><span class="item-after"><span class="farm-seed-time">3m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Leek, 2810 seeds available, grows in 6 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8291_BiKO.png"><span class="item-title">Leek (2810)</span><span class="item-after"><span class="farm-seed-time">6m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Mushroom, 732 spores available, grows in 9 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/mushroom_BiKO.png"><span class="item-title">Mushroom (732)</span><span class="item-after"><span class="farm-seed-time">9m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Sugar Cane, 4734 seeds available, grows in 9 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/scane_BiKO.png"><span class="item-title">Sugar Cane (4734)</span><span class="item-after"><span class="farm-seed-time">9m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Spring, 516 seeds available, grows in 12 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/seeds_spring_farm_BiKO.png"><span class="item-title">Spring (516)</span><span class="item-after"><span class="farm-seed-time">12m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Watermelon, 7362 seeds available, grows in 12 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8293_BiKO.png"><span class="item-title">Watermelon (7362)</span><span class="item-after"><span class="farm-seed-time">12m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Corn, 5636 seeds available, grows in 24 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8288_BiKO.png"><span class="item-title">Corn (5636)</span><span class="item-after"><span class="farm-seed-time">24m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Cabbage, 4332 seeds available, grows in 48 minutes" aria-pressed="true" tabindex="0"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8319-3_BiKO.png"><span class="item-title">Cabbage (4332)</span><span class="item-after"><span class="farm-seed-time">48m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Pine, 6666 seeds available, grows in 48 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/cr_t_06_BiKO.png"><span class="item-title">Pine (6666)</span><span class="item-after"><span class="farm-seed-time">48m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Pumpkin, 1838 seeds available, grows in 1 hour, 12 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8294_BiKO.png"><span class="item-title">Pumpkin (1838)</span><span class="item-after"><span class="farm-seed-time">1h 12m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Wheat, 6558 seeds available, grows in 2 hours, 24 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8249_BiKO.png"><span class="item-title">Wheat (6558)</span><span class="item-after"><span class="farm-seed-time">2h 24m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Broccoli, 6730 seeds available, grows in 4 hours, 48 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8757_BiKO.png"><span class="item-title">Broccoli (6730)</span><span class="item-after"><span class="farm-seed-time">4h 48m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Cotton, 3652 seeds available, grows in 9 hours, 36 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/8311_BiKO.png"><span class="item-title">Cotton (3652)</span><span class="item-after"><span class="farm-seed-time">9h 36m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Mega Cotton, 124 seeds available, grows in 9 hours, 36 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/mcotton_BiKO.png"><span class="item-title">Mega Cotton (124)</span><span class="item-after"><span class="farm-seed-time">9h 36m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Mega Sunflower, 1108 seeds available, grows in 14 hours, 24 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/msun_BiKO.png"><span class="item-title">Mega Sunflower (1108)</span><span class="item-after"><span class="farm-seed-time">14h 24m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Sunflower, 672 seeds available, grows in 14 hours, 24 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/sunflower_BiKO.png"><span class="item-title">Sunflower (672)</span><span class="item-after"><span class="farm-seed-time">14h 24m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Beet, 4470 seeds available, grows in 21 hours, 36 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/2850_BiKO.png"><span class="item-title">Beet (4470)</span><span class="item-after"><span class="farm-seed-time">21h 36m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Mega Beet, 1171 seeds available, grows in 21 hours, 36 minutes" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/mbeet_BiKO.png"><span class="item-title">Mega Beet (1171)</span><span class="item-after"><span class="farm-seed-time">21h 36m</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Rice, 2991 seeds available, grows in 1 day" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/riceplant_BiKO.png"><span class="item-title">Rice (2991)</span><span class="item-after"><span class="farm-seed-time">1d</span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li><li><button type="button" class="item-content farm-seed-option" aria-label="Dig Up, 5010 shovels available" aria-pressed="false" tabindex="-1"><span class="item-inner"><img class="farm-seed-art" alt="" src="Farm%20RPG_files/5853_BiKO.png"><span class="item-title">Dig Up (5010 Shovels)</span><span class="item-after"><span class="farm-seed-time"></span><i class="fa-solid fa-check" aria-hidden="true"></i></span></span></button></li></ul></div></div>
+			</div></div></div>
+		</div><div class="popup-overlay modal-overlay-visible"></div></body></html>
