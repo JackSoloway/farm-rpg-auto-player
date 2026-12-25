@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 170" fill="none" stroke="#687c4e" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4 4 0" stroke-width=".65"/>
+    </pattern>
+    <g id="tree">
+      <path d="M0 0v-32m0 21-6-9m6 5 5-9"/>
+      <path d="M0-6Q-12-5-8-17q-3-6 2-10-1-6 6-14 6 6 5 12 5 4 3 10 5 12-8 13Z" fill="url(#hatch)"/>
+    </g>
+    <g id="grove">
+      <use href="#tree" transform="scale(.65)"/>
+      <use href="#tree" transform="translate(12 -2) scale(1.15)"/>
+      <use href="#tree" transform="translate(25 1) scale(.8)"/>
+    </g>
+  </defs>
+  <path d="M0 111Q100 75 188 92T344 91Q499 52 680 91M0 115Q192 61 399 109M402 87Q540 34 680 74M488 71Q570 53 680 82"/>
+  <use href="#grove" transform="translate(123 88) scale(.72)"/>
+  <use href="#grove" transform="translate(280 92)"/>
+  <use href="#grove" transform="translate(393 86) scale(.75)"/>
+  <use href="#grove" transform="translate(600 65)"/>
+  <g transform="translate(321 86)" fill="#f4efe4">
+    <path d="M0 0v-22l15-16h32l15 16v22Z"/>
+    <path d="m-3-21 18-18h33l17 18H30L15-37 0-21Z" fill="url(#hatch)"/>
+    <path d="M30-21V0M7 0v-14h15V0M7-14 22 0M7 0l15-14M11-23h7v5h-7zM38-15h7v7h-7zm12 0h7v7h-7z"/>
+  </g>
+  <path d="M0 138Q140 91 339 87T680 123M0 158Q144 88 390 90T680 134M0 126Q107 96 213 98M87 170Q150 120 288 96M100 170Q180 115 302 95M158 170Q203 126 313 95M168 170Q222 120 320 95M224 170Q247 129 330 95M236 170Q267 119 337 95M292 170Q306 118 350 95M304 170Q317 118 357 95M367 170Q361 120 369 95M382 170Q371 111 376 95M447 170Q431 123 389 95M464 170Q435 117 398 95M535 170Q495 121 411 95M553 170Q494 113 420 95M630 170Q546 112 434 95M660 170Q563 115 447 95M680 155Q607 119 478 97"/>
+  <path d="M200 40q7-1 12 5 3-7 11-8m6-14q5-1 8 3 3-5 8-5m10 22q4-1 7 3 2-4 7-5" stroke-width="1.6"/>
+</svg>

@@ -12,7 +12,7 @@ type FieldErrors = {
 }
 
 type LoginPageProps =
-  | { onRegister: () => void; onGameAuth: () => void }
+  | { onRegister: () => void; onGameAuth: () => void; onCrops: () => void }
   | { gameToken: string; onBack: () => void }
 
 export default function LoginPage(props: LoginPageProps) {
@@ -98,9 +98,12 @@ export default function LoginPage(props: LoginPageProps) {
               ) : null}
             </dl>
             {session && !game ? (
-              <GameAccess session={session} onLogin={props.onGameAuth} />
+              <>
+                <button type="button" className="register-button" onClick={props.onCrops}>Культуры</button>
+                <GameAccess session={session} onLogin={props.onGameAuth} />
+              </>
             ) : null}
-            <button type="button" className="register-button" onClick={game ? props.onBack : logout}>
+            <button type="button" className="register-button-secondary" onClick={game ? props.onBack : logout}>
               {game ? 'Назад' : 'Выйти'}
             </button>
           </div>

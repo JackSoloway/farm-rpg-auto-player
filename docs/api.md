@@ -2,7 +2,7 @@
 
 [Карта](README.md) · [Правила доступа](backend/security.md) · [Клиент React](frontend/api/auth.md)
 
-Пути относительно Spring. В разработке Vite проксирует `/auth`, `/gameAuth` и `/api`. Для остальных путей обращайся к Spring напрямую. Клиент передаёт `Authorization: Bearer <token>` на защищённых маршрутах. Ни один ответ игрового входа не содержит cookies.
+Пути относительно Spring. В разработке Vite проксирует `/auth`, `/gameAuth`, `/farm` и `/api`. Для остальных путей обращайся к Spring напрямую. Клиент передаёт `Authorization: Bearer <token>` на защищённых маршрутах. Ни один ответ игрового входа не содержит cookies.
 
 ## Учётные записи
 
